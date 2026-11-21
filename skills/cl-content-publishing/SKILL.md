@@ -1,7 +1,7 @@
 ---
 name: cl-content-publishing
-description: End-to-end content publishing — create content, set metadata, upload video, configure channels, set CTA, publish to Instagram/YouTube/LinkedIn, poll status. One skill for the entire pipeline.
-tags: content, create, update, upload, publish, instagram, youtube, linkedin, channels, configure, cta, automation, schedule, sas, thumbnail, video, reel, post
+description: "End-to-end content publishing — create content, set metadata, upload video, configure channels, set CTA, publish to Instagram/YouTube/LinkedIn, poll status, or send a post to the creator's phone (ContentLead Camera 'Ready to post') to finish in the Instagram app with music or as a draft. One skill for the entire pipeline."
+tags: content, create, update, upload, publish, send-to-phone, phone, music, draft, instagram, youtube, linkedin, channels, configure, cta, automation, schedule, sas, thumbnail, video, reel, post
 ---
 
 # Content Publishing — Full Pipeline
@@ -91,6 +91,7 @@ curl "http://127.0.0.1:$PORT/api/bridge/content?limit=5"   -H "Authorization: Be
 | `POST/PATCH/DELETE /api/bridge/instagram/publish/schedule` | Schedule, reschedule, or cancel a reel |
 | `GET /api/bridge/instagram/publish/scheduled-status` | Get schedule state for one reel |
 | `GET /api/bridge/instagram/publish/list` | List scheduled/in-flight reels |
+| `POST/GET/DELETE /api/bridge/content/:id/send-to-phone` | Send a post to the creator's phone (ContentLead Camera → Ready to post), read its phone status, or remove it. See **Send to phone** below. |
 
 ### YouTube (1 endpoint) → `youtube.md`
 
@@ -199,6 +200,28 @@ Set `channels.instagram.post_type` with `/api/bridge/content/configure-publish`.
 - `image`, `story`, and `carousel` use `media_items: [{ "type": "image"|"video", "url": "https://..." }]`.
 - Media URLs must be public HTTPS URLs. Carousel requires 2–10 items. Stories do not use captions.
 - Publish with `POST /api/bridge/instagram/publish`; it publishes whatever the configured `post_type` is.
+
+### Send to phone (post from the Instagram app)
+
+Use when the post needs something only the Instagram app can do — licensed **music**, saving as a **draft**, or a final manual tap. The API can't attach Instagram music or create drafts.
+
+```bash
+# Prepare content as usual (caption, hashtags, post_type, video/media_items), then:
+curl -s -X POST "http://127.0.0.1:$PORT/api/bridge/content/$ID/send-to-phone" -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"music":{"title":"Rasputin","artist":"Boney M.","startMs":119000},"plannedFor":"2026-11-25T13:30:00.000Z","note":"use the chorus"}'
+# → { contentId, handoff: { target:"phone", status:"ready", ... }, kit: {...} }
+curl -s "http://127.0.0.1:$PORT/api/bridge/content/$ID/send-to-phone" -H "Authorization: Bearer $TOKEN"     # status
+curl -s -X DELETE "http://127.0.0.1:$PORT/api/bridge/content/$ID/send-to-phone" -H "Authorization: Bearer $TOKEN"  # remove from phone
+```
+
+- Body fields are all optional: `music {title, artist?, startMs?, note?}`, `plannedFor` (ISO), `note`. Re-sending an active kit updates it.
+- Status lives at `channels.instagram.handoff.status`: `ready` → `shared` (opened in Instagram) → `posted` / `drafted` / `skipped`; `cancelled` after DELETE. Poll GET to see what the creator did.
+- The phone uses the **saved** caption + hashtags and media (reel video, or the first `media_items` entry). Save edits before sending.
+- **Exclusive with API publishing:** while a kit is `ready`/`shared`, Instagram publish and schedule return `409 phone_handoff_active`; sending returns `409` if the API already published/scheduled. Cancel one before using the other.
+- Editor tab equivalent: `content.sendToPhone` (`{ music?, plannedFor?, note?, cancel? }`), and the website's Instagram channel card has a **Send to phone** section.
+- On the phone: ContentLead Camera → Tools → **Ready to post…** → *Open in Instagram* (video lands in the Reels composer; caption is on the clipboard), then add the song and post or save a draft. The app asks what happened and reports back.
+- The reverse direction (phone recording → draft post) is `captures.createContent` in Desktop; see `cl-editor/phone-takes.md`. The website lists synced takes at Content Studio → **From phone**.
 
 ### Scheduling
 
