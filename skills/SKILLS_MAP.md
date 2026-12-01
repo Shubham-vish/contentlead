@@ -87,7 +87,7 @@ cl-content-style (voice)  →  cl-script-evaluator (craft polish)  →  cl-viral
 
 | Skill | Use it to |
 |-------|-----------|
-| **`cl-ai-clipping`** | Turn a long video (podcast/interview) into viral vertical clips: transcribe → score with `cl-virality-scoring` → extract → reframe 9:16 → caption → render. |
+| **`cl-ai-clipping`** | Viral clip extraction plus 12 native `clips.*` commands: panel settings/marks, template preview/apply/remove, dual-view source framing, per-slot recording/crop, audio, optional links and crop-motion export boundaries. Template-aware saved drafts use `cl-production`. |
 
 ---
 
@@ -172,10 +172,10 @@ These are source manifest counts, not proof of installed/deployed capability:
 CRM **32**, Calls **46**, Webinars **83**, Offers **118**, Deals **77**;
 video renderer **290** names (not the whole Desktop catalog), including
 14 initial workflow/layout commands, native freeze frame and three restored
-editable-scene dispatches. Boards have **79** source registry names, including
-9 native artifact/spreadsheet commands. The integrated26-name continuation
+editable-scene dispatches. Boards have **80** source registry names, including
+9 native artifact/spreadsheet commands. The integrated30-name continuation
 comprises freeze frame1, board9, live teleprompter7, dashboard processing5 and
-studio4. Saved teleprompter's **7** native HTTP commands remain a separate surface.
+studio8. Saved teleprompter's **7** native HTTP commands remain a separate surface.
 These counts do not certify installed/deployed/runtime parity.
 Discover each installed endpoint/manifest and live renderer before use.
 
@@ -189,12 +189,13 @@ Discover each installed endpoint/manifest and live renderer before use.
 | Matching-email webinar invitation acceptance and complete binary CSV | `cl-webinars`; discover `GET /api/bridge/webinars/report.csv`, not a JSON preview |
 | Markers, detach audio, combine/uncombine, master bus and voice replacement | `cl-editor` → [workflow completion](cl-editor/workflow-completion.md); explicit project assertions and save |
 | Saved teleprompter, podcast dashboard, assets and owned layouts/styles | `cl-production` → [dashboard](cl-production/recording-dashboard.md), `cl-creator-styles` → [owned library](cl-creator-styles/owned-library.md); saved metadata is not capture/processing/player transport |
-| Mounted teleprompter transport, local podcast processing and studio devices/chat | `cl-production` → [native runtime](cl-production/native-runtime.md); explicit tab plus exact script/session assertion and matching mounted URL. Accepted processing invocation is not completed output |
+| Mounted teleprompter transport, local podcast processing and studio devices/chat/recording | `cl-production` → [native runtime](cl-production/native-runtime.md); explicit tab plus exact script/session assertion and matching mounted URL. Accepted processing invocation is not completed output |
 | Native board SVG/PDF/editable-PPTX/GIF artifacts and spreadsheet prepare/apply | `cl-board` → [artifacts and spreadsheets](cl-board/native-artifacts-and-spreadsheets.md); preserve fidelity warnings, job completion and separate board save |
 
-Still-open crucial operations: editable PPTX **import**, recording start, and
-recording stop/chunk/upload finalization. They are not advertised commands or
-reclassified as human-only. Native editable PPTX export is not editable import.
+Editable PPTX import is `board.importPptx` (`cl-board` → viewport-and-io.md).
+Studio recording is `podcast.studio.recording.getState/start/stop/finalize`
+(`cl-production` → native-runtime.md); start returns `handoff_required` rather
+than prompting for permissions. Native editable PPTX export is not import.
 
 | I want to… | Load |
 |------------|------|
@@ -212,5 +213,6 @@ reclassified as human-only. Native editable PPTX export is not editable import.
 | Apply a visual style template | `cl-creator-styles` |
 | Build a custom animated scene | `cl-remotion` |
 | Cut a long video into clips | `cl-ai-clipping` |
+| Assign recordings/regions to Clips templates in the existing editor | `cl-ai-clipping` → [template framing](cl-ai-clipping/template-framing.md); live `clips.*` capabilities required |
 | Publish to IG / YT / LinkedIn | `cl-content-publishing` |
 | Plan the creative / storyboard | `cl-content-direction` |

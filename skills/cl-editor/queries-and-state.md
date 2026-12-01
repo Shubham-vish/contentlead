@@ -151,6 +151,10 @@ Capture the current canvas as a PNG data URL. **Does NOT seek or wait** — capt
 - `stabilized: false` → `captureSkipped: true`, with **no `imageBase64`**. Inspect `readinessBlockers` (missing media, image errors, unpresented videos, pending compositor, or capture deadline). A longer timeout will not repair failed URLs. The timeout budget covers readiness and asynchronous PNG encoding; an unready frame is not sent through GPU capture.
 - Videos whose source clocks cannot be verified (for example uninstrumented custom-scene videos) conservatively time out instead of claiming stability.
 - Cross-origin `<canvas>` layers are silently skipped (browser security).
+- The image composites media layers only (`<video>`, `<canvas>`, `<img>`), each clipped to its crop window and the preview. DOM-rendered text, captions, shapes and template decoration are **not** drawn.
+- **Overlay-inclusive frame:** Desktop `GET /api/screenshot?mode=preview&tabId=<id>&timeMs=<ms>&waitTimeoutMs=<ms>` runs the same seek + readiness (`query.previewFrameAt` with `prepareOnly:true`), then natively captures the preview rectangle, so text/captions/shapes are included. The JSON has `source:"native_capture"`, `includesOverlays:true`, `timeMs`, `frame`, `stabilized:true`. If readiness fails it returns HTTP409 `preview_not_ready` with `readinessBlockers` and no image. An older web app without `prepareOnly` is reported as 409 rather than an unverified frame.
+- `prepareOnly:true` on `query.previewFrameAt` returns `{prepared:true, stabilized:true, targetFrame}` with no image; use it only when the caller captures pixels itself.
+- Source footage slower than the project frame rate (for example 23.976 or 25 fps in a 30 fps project) is accepted when the presented source frame covers the target time (up to one source frame earlier).
 
 **Use cases:** verify a caption is visible at a specific time; confirm B-roll appears where you scheduled it; check whether frame 0 of a scene is a usable poster before rendering.
 
@@ -188,8 +192,23 @@ Recipes:
 - **Move a clip**: `timeline.revealItem` → `ui-drag` from `item.hitPoint` by `Δms * mapping.pxPerMs` → verify with `query.getTimelineItems`.
 - **Trim**: select the clip first (handles are only live on selected clips), re-read rects, drag `handles.left/right` centre.
 - **Shift/Cmd multi-select**: `ui-click` each `hitPoint` with `modifiers`.
+- **Move a multi-selection together**: after the multi-select, `ui-drag` from any selected item's `hitPoint` (no modifier) — every selected item moves by the same delta; Alt-drag duplicates the selection. Items in a locked group refuse partial moves. Domain equivalents: `editor.moveGroup {groupId,offsetMs}` for a saved group, or `editor.moveItem` per item for an ad-hoc selection. Verify every item's `display.from` with `query.getTimelineItems`.
 - Always re-read after scroll/zoom changes; only trust `hittable: true` points (overlay scrollbars/menus may cover edges). Preview layers exist only while active at the playhead (`mounted: false` otherwise); rotated layers report axis-aligned bounds.
 - Errors: `timeline-not-mounted` / `preview-not-mounted` (timeline collapsed or editor not open in that tab).
+
+#### Stable `data-agent-id` markers (editor timeline, Clips, Frame sources)
+
+Use with `ui-click`/`ui-select`/`ui-type` or `ui-invoke`; `ui-agent-ids` lists what is mounted now. Repeated controls add `data-agent-key`. Prefer the domain command when one exists — markers are for UI-driven demos/tests and gestures.
+
+| Surface | Markers |
+|---|---|
+| Timeline header | `timeline.play-pause`, `timeline.loop`, `timeline.volume`, `timeline.split`, `timeline.split-cut`, `timeline.delete`, `timeline.ripple-delete`, `timeline.duplicate`, `timeline.freeze-frame`, `timeline.add-marker`, `timeline.add-adjustment`, `timeline.magnetic`, `timeline.compact`, `timeline.crop-mode`, `timeline.pan-mode`, `timeline.waveforms`, `timeline.fade-handles`, `timeline.zoom-in`, `timeline.zoom-out`, `timeline.zoom-fit`, `timeline.shortcuts` |
+| Timeline body | `timeline.canvas`, `timeline.ruler`, `timeline.playhead`, `timeline.clipRanges` (saved-moment bands on the ruler), `timeline.track` and per-track `timeline.track.visibility` / `.mute` / `.lock` / `.solo` / `.select` |
+| Clips panel (`ui.openTab {tab:"clips"}`) | `editor.clips.panel`, `editor.clips.category` (key = category), `editor.clips.templates`, `editor.clips.template.<templateId>`, `editor.clips.textSlot` (key = slot), `editor.clips.scope` (key `all`/`selection`/`marks`), `editor.clips.marks`, `editor.clips.clearMarks`, `editor.clips.saveMarks` (**C**), `editor.clips.apply`, `editor.clips.applyButton`, `editor.clips.removeTemplate`, `editor.clips.frameSources`, `editor.clips.moments`, `editor.clips.refreshMoments`, `editor.clips.pickMoment` (key = moment id), `editor.clips.createClips`, `editor.clips.nav` |
+| Frame sources pane | `editor.sourceFraming.panel`, `.mode` (Static/Keyframes), `.slotSelect`, `.sourcesToggle` → popover `.sources` with `.assign`, `.referenceAudio`, `.referenceAudioOn`, `.referenceVolume`, `.synchronized`; `.editOptionsToggle` → popover `.editOptions` with `.linkTimeline`, `.placement`, `.allScenes`; `.source` (source video), `.slot.<slotId>` / `.output.<slotId>` (draggable crop regions), `editor.framing.output`, `.timing`, `.resetCrop`, `.zoom`, `.trackFace` (Keyframes mode), `.previewMute`, `.cancel`, `.apply` |
+| Speaker director & source sync (Layouts panel) | `speaker-director.sync.reference` (select), `speaker-director.sync.detect` (Desktop audio offset → fills offset/points, no move), `speaker-director.sync.apply` |
+
+`.mode`, `.slotSelect`, `.assign`, `.referenceAudio` and `.placement` are native `<select>`s (`ui-select`); popover contents mount only while their toggle is open. Domain equivalents: `clips.setPanelState`, `clips.saveMarks`, `clips.previewTemplate`/`applyTemplate`, `clips.beginFraming`/`updateFraming`/`trackFace`/`applyFraming`/`cancelFraming` (cl-ai-clipping `template-framing.md`), `podcast.detectSync`/`previewSync`/`applySync` (cl-production).
 
 ### Framing & presentation for recordings (view-only, ephemeral)
 

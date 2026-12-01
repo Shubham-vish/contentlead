@@ -96,6 +96,7 @@ Desktop catalog; these additions are not proof an older app is updated.
 | `board.deleteRegion` | Bounded-box eraser with exact bbox math + `dryRun` | Yes |
 | `board.addImage` | Fetch remote image URL, auto-probe size, insert scaled | Yes |
 | `board.importPdf.prepare/start/status/retry/apply/cancel` | Shared native PDF jobs: explicit selected pages → bounded render/upload → reviewed durable placement | Apply only (one entry) |
+| `board.importPptx` | Shared native PPTX panel parser → editable frames/text/shapes/images/tables; local `.pptx` via `/api/media/import {path,userSelected:true}`, ≤100 MiB, ≤200 slides | Yes (one entry) |
 | `board.addConnector`, `board.editConnector` | Connectors between objects | Yes |
 | `board.addMindmapChild`, `board.mindmap.layout` | Create children with shared mindmap styling; reflow a subtree | Yes |
 | `board.mindmap.expand`, `board.mindmap.collapse` | UI-equivalent folding: `scope: "step"` (default) or `"subtree"` | Yes, when changed |

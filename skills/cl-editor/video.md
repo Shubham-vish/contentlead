@@ -16,9 +16,17 @@ Add a video to the timeline.
   "src": "/Users/shubham/Downloads/broll.mp4",
   "from": 0,
   "durationMs": 4000,
-  "volume": 0
+  "volume": 0,
+  "createNewTrack": true,
+  "trackName": "B-roll"
 }}
 ```
+
+**Track intent is required.** Without `trackId`, `trackName` or `createNewTrack:true` the command fails
+with `trackId_or_trackName_required` and lists compatible tracks in `result.compatibleTracks`. Pass
+`trackId` to append to an existing track; `trackId:"__auto__"` opts into legacy auto-placement.
+Aliases are accepted: `src`/`url`, `from`/`from_ms`, `durationMs`/`duration_ms`, and
+`trim:{from,to}` or `trim_start`+`trim_end` (milliseconds of source time).
 
 **⚠️ CRITICAL: Provide Duration & Dimensions**
 For local files, the editor cannot synchronously read video metadata. You MUST provide the full duration of the file if you know it, or use `ffprobe` to check first.
@@ -31,7 +39,8 @@ Insert only seconds 10 to 15 from the source file.
   "src": "http://127.0.0.1:54109/media?path=/source.mp4",
   "from": 2000,
   "trim": { "from": 10000, "to": 15000 },
-  "durationMs": 5000
+  "durationMs": 5000,
+  "trackId": "<existing video track id>"
 }}
 ```
 

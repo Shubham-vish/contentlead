@@ -1,6 +1,6 @@
 ---
 name: cl-production
-description: Operate ContentLead episode clipping and podcast production through validated desktop commands. Owns saved source readiness, canonical word selections, shortlist revisions, bounded discovery pause/resume, batch draft recovery, camera setup, speaker-directed shots, manual sync, reviewed tightening, caption-language drafts, edited excerpts, finishing recipes and final delivery review. Load cl-editor first for connection and tab targeting.
+description: Operate ContentLead episode clipping and podcast production through validated desktop commands. Owns saved source readiness, canonical word selections, shortlist revisions, bounded discovery pause/resume, batch draft recovery, camera setup, speaker-directed shots, audio-detected or manual sync, reviewed tightening, caption-language drafts, edited excerpts, finishing recipes and final delivery review. Load cl-editor first for connection and tab targeting.
 tags: clipping, podcast, production, shortlist, discovery, camera, director, sync, tightening, language, excerpt, recipes, delivery
 ---
 
@@ -70,7 +70,7 @@ render, spend AI credits or change a reference microphone without user intent.
 | `production.reviewCandidate` | `candidateId`, `status`: proposed/accepted/rejected/archived |
 | `production.renameCandidate` | `candidateId`, `name`; creation-attempted inputs cannot be renamed |
 | `production.selectCandidate` | `candidateId`, `selected` boolean |
-| `production.createDraft` | `candidateId`; accepted AND selected first |
+| `production.createDraft` | `candidateId`, optional `clipTemplateId` (ID or `null`); accepted AND selected first |
 
 Read saved words rather than re-transcribing or inventing timings. `selectedWords`
 is a contiguous slice of `{word,start,end}` in **source seconds**, at most 2,000
@@ -82,6 +82,14 @@ Example call sequence: getSources -> getSourceWords -> saveCandidate ->
 reviewCandidate(accepted) -> selectCandidate(true) -> createDraft. The returned
 `contentId` is the NEW draft; `addressedContentId` remains the episode.
 Open the draft in a separate tab. Source clips do not retain the episode's edits.
+
+Discover `clipTemplateId` via `clips.listTemplates`. Omitting it preserves the
+candidate's template; `null` selects none before creation starts. The choice is
+frozen with draft creation inputs: retries with the same choice recover the
+existing draft, while a different choice after creation starts is rejected.
+For later template/source edits, open the draft and follow
+`cl-ai-clipping/template-framing.md`; these are live-editor edits, not changes
+to the saved candidate.
 
 ## 2. Bounded discovery, pause/resume and batches
 
@@ -168,7 +176,20 @@ preview with that edited recipe first. Camera membership changes invalidate setu
 ```
 Offset is reference minus source seconds. Points are `{reference,source}` source
 seconds; the first pair determines offset, later pairs estimate drift. One/zero
-points means drift unknown. There is no audio correlation or time stretching.
+points means drift unknown. There is no time stretching.
+
+To find the offset, use `podcast.detectSync {sourceId, referenceId,
+maxOffsetSec?, measureDrift?, sourceRangeMs?}` (read-only, Desktop app only,
+up to 180 s). It correlates both recordings' audio around the current placement
+(search radius `maxOffsetSec`, default 60, max 240) and returns
+`{sync, confidence: high|medium|low, warning, drift, precisionMs, currentOffset,
+review}`. Pass `result.sync` unchanged to `podcast.previewSync`. Treat `low`
+confidence or a warning as unverified: check the preview or enter points by hand.
+If the recordings start far apart on the timeline, roughly place them or raise
+`maxOffsetSec` first. Errors such as `SILENT_AUDIO`, `NO_OVERLAP` or `MISSING_AUDIO`
+mean there is nothing reliable to compare. The Speaker Director panel has the same
+**Detect offset from audio** button (`speaker-director.sync.detect`), which fills
+the offset/points fields for review. Direct HTTP: `POST /api/sync-offset`.
 Apply with `podcast.applySync`, same inputs, previewToken, confirm. Only the selected
 item moves. `bypassLinks:true` requires explicit acknowledgement that linked
 captions/partners stay behind; it never bypasses a locked source.

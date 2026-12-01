@@ -45,7 +45,7 @@ The retired cloud `/process` remains 410 and is not a fallback.
 ## Studio device/quality configuration
 
 On mounted multi/solo `/podcast/studio/<sessionId>`, require `podcast-studio.1`.
-Native recording start/stop/finalization are **not implemented commands**.
+Recording start/stop/finalization use the `podcast.studio.recording.*` commands below.
 
 | Command | Additional params |
 |---|---|
@@ -69,6 +69,31 @@ getDevices does not request permissions; ungranted labels may be blank.
 Its `activeInputs` reports actual native input track settings/readiness (or
 null), useful for reconciling an uncertain switch. Output selection remains
 unverifiable through this adapter, not an invented selected device ID.
+
+## Live studio recording (multi-party studio)
+
+Mounted only on connected multi-party `/podcast/studio/<sessionId>` (not Solo).
+Every command takes `expectedSessionId` (and optional identical `expectedContentId`).
+
+| Command | Additional params | Behaviour |
+|---|---|---|
+| `podcast.studio.recording.getState` | none | Read-only `phase` (`idle`/`recording`/`finalizing`/`finalized`/`error`) and per-track (`individual`, `screen`, `composite`) state, uploadPhase, recordingId, chunks/bytes, failedChunks, error |
+| `podcast.studio.recording.start` | `confirm:true`, `acknowledgeRecordsAllParticipants:true` | Host-only. Calls the same **Record All** handler, which also starts every connected guest's local recorder; confirms the local recorder reached `recording` with a recordingId |
+| `podcast.studio.recording.stop` | `confirm:true` | Host-only **Stop All**; returns `stopped` once no recorder is active |
+| `podcast.studio.recording.finalize` | `waitMs` 0–110000 (default 60000) | Waits for the native chunk commit → fallback upload → complete flow; re-poll while `status:"finalizing"` |
+
+**Interactive UI handoff — never faked.** Start never opens a capture device or
+permission prompt. It returns `status:"handoff_required"` (`started:false`,
+`reason`, `uiAction`) when the caller is not the host, when no **already-published
+live** mic/camera track exists, or when microphone/camera permission is not
+verifiably `granted`. The human then enables devices and clicks Record All.
+Screen-share is recorded only if the human already shares a screen. There is no
+in-app recording-consent dialog: tell participants before starting.
+`start_unconfirmed` means the native recorder did not reach `recording`; inspect
+`getState` before any retry. Finalize fails while recording is active; any track
+in `error` returns `handoff_required` — keep the local copy and reopen/reload the
+studio so its native interrupted-upload recovery runs (no bridge re-upload).
+`finalized` means every recorded track reached `done`, not post-processing.
 
 ## Connected multi-party studio peer chat
 

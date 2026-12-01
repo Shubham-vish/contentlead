@@ -77,5 +77,5 @@ available; tests do not establish native browser animation fidelity.
 Preparations are mounted-board scoped, expire after ten minutes, and are
 limited to four per renderer. Stale/foreign IDs and unknown sheet selections
 fail without insertion. After an uncertain apply inspect the canvas before
-repeating. Editable **PPTX import remains unsupported by this command**;
-do not replace it with PDF or screenshot import and call that equivalent.
+repeating. Editable **PPTX import is `board.importPptx`** (see `viewport-and-io.md`), not
+spreadsheet import; do not replace it with PDF or screenshot import.

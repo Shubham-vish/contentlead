@@ -77,6 +77,8 @@ Never build a scene whose frame 0 is black / blank / single-color. The rendered 
 ```
 Returns `{imageBase64, width, height, timeMs, targetFrame, stabilized, videoTimings[], imageTimings[], readinessBlockers[], ...}` on verified capture. Checks active timeline media (including missing/loading placeholders), native source clocks and presented frames, image load/error state, and compositor frame acknowledgments. Readiness must hold across two paint opportunities. On timeout, returns `stabilized: false`, `captureSkipped: true`, and **no image**; inspect `readinessBlockers` rather than treating it as a successful visual check.
 
+The returned image contains media layers only. For a verified frame **including text, captions, shapes and template decoration**, use Desktop `GET /api/screenshot?mode=preview&tabId=<id>&timeMs=15000&waitTimeoutMs=3000` — same seek + readiness, then native capture (`includesOverlays:true`; HTTP409 `preview_not_ready` with `readinessBlockers` instead of an unverified image).
+
 Legacy `query.capturePreviewFrame` still exists but does NOT wait — only use when you're certain the frame is already stable.
 
 
@@ -120,6 +122,7 @@ Aim canvas gestures with the read-only hit-test commands `timeline.getItemRects`
 | Multi-tab collaboration | `multi-tab` | `GET /api/tabs`, `POST /api/tabs/new`, `tabId` on `/api/execute` |
 | **AI Media Generation (Veo / Omni / NanoBanana)** | `cl-ai-generate` | `aiVideo.generate` → UI pending job; `getJobStatus` with jobId + progressId → saved candidate; `listCandidates`, `addCandidateToTimeline`, `approve`/`reject`. Discover through `/api/capabilities`; library writes and timeline save are separate. |
 | **AI Viral Clipping** | `cl-ai-clipping` | Transcribe → score virality → extract clips → reframe 9:16 → render |
+| **Clips templates / dual-view source framing** | `cl-ai-clipping` → `template-framing.md` | 13 `clips.*` commands: panel settings/marks, In–Out save as moment (`clips.saveMarks`), reviewed template apply/remove, per-slot source/crop, audio, optional links, Apply/Cancel; `ui.openTab(tab:"clips")`; verify live capabilities and motion-export limits |
 | **Script Evaluation & Writing** | `cl-script-evaluator` | Score scripts 0-100, rewrite hooks, write viral scripts from scratch |
 | **Dialogue-Story Reels (2-char, Modi–Rahul style)** | `cl-dialogue-story` | Full viral pipeline: script→TTS voices→word-timed Latin captions→per-dialogue AI images→hook title + IG caption→Remotion compose. `orchestrator/run.mjs` |
 | **Dialogue-driven B-roll (relevant images timed to words)** | `cl-dialogue-broll` | Per-segment: AI decides #images + query → search/generate → pick best → word-timestamp align + gaps → place on timeline. Ports TlEditingSolution image logic; works on ANY clip |

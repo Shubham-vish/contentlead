@@ -549,14 +549,21 @@ Check whether the current project is ready to render.
 
 | Param | Type | Default | Description |
 |---|---|---|---|
-| *(none)* | — | — | Runs pre-render content, timeline, and media checks |
+| `target` | `"desktop"` \| `"cloud"` \| `"browser-fast"` | `"desktop"` | Renderer whose blocking export preflight is also checked |
 
-**Returns:** `{ canRender, checklist, warnings, stats }`
+Runs pre-render content, timeline and media checks plus the same blocking export
+preflight the Export submit path runs for `target`. `checklist.exportIssues[]`
+lists `{code,itemId,message}` (for example `source-framing-motion`: animated
+source framing exports only with Desktop; `reverse`, `grade-keyframes`,
+`media-source-invalid`, `excerpt-clock`, or `design-unavailable` while a Frame
+sources session is still open). Any issue makes `canRender:false`.
+
+**Returns:** `{ canRender, target, checklist, warnings, stats }`
 
 ```json
 {
   "type": "render.validate",
-  "params": {}
+  "params": { "target": "cloud" }
 }
 ```
 

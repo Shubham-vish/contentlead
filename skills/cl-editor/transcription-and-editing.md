@@ -392,10 +392,14 @@ For adding individual clips with more control:
     "trim_end": 100000,
     "width": 1080,
     "height": 1920,
-    "volume": 100
+    "volume": 100,
+    "trackId": "<existing video track id>"
   }
 }
 ```
+
+Pass `trackId` (or `createNewTrack: true` for the first clip); otherwise the command fails with
+`trackId_or_trackName_required`. `url`/`from_ms` are aliases of `src`/`from` (see `video.md`).
 
 **Key behavior:**
 - `trim_start`/`trim_end` → source range to play (ms)

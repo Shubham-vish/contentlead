@@ -86,14 +86,16 @@ Saved business commands use the signed-in web session through `/api/bridge/<doma
   Freeze frame remains an explicitly targeted video-editor timeline mutation.
 
 Source manifests enumerate CRM32 / Calls46 / Webinars83 / Offers118 / Deals77,
-290 video-renderer names and79 board names. The26-name mounted continuation adds
-freeze frame1, board9, live teleprompter7, processing5 and studio4; these overlap
+290 video-renderer names and80 board names. The30-name mounted continuation adds
+freeze frame1, board9, live teleprompter7, processing5 and studio8; these overlap
 the owning registry counts and must not be summed as a universal execute inventory.
 Source integration does not prove the installed app/deployed backend revision.
 
-**Still missing:** editable PPTX import, permission-safe recording start, and
-recording stop/chunk/upload finalization. Do not invent aliases, substitute a
-timeline render, or misclassify these missing capabilities as consent alone.
+**Now supported:** `board.importPptx` (editable PPTX import; `cl-board` →
+`viewport-and-io.md`) and `podcast.studio.recording.getState/start/stop/finalize`
+(`cl-production` → `native-runtime.md`). Recording start returns
+`handoff_required` instead of prompting when devices/permissions or host role
+are missing; failed uploads hand off to the studio's native recovery.
 
 ## Outcomes and jobs
 

@@ -44,7 +44,7 @@ Read each owning skill for exact payloads, limits and remaining product gaps. A 
 
 ## Mounted continuation verification
 
-- Discover the26 mounted renderer names separately from saved HTTP workflows.
+- Discover the30 mounted renderer names separately from saved HTTP workflows.
   Pin explicit tab plus script/session/board identity and verify its actual URL:
   teleprompter player, podcast dashboard, connected studio, board or video editor.
   An inventory from another view does not authorize dispatch.
@@ -55,9 +55,9 @@ Read each owning skill for exact payloads, limits and remaining product gaps. A 
 - Inspect native processing through upload/finalization and completed GIF jobs;
   start/retry/resume/reprocess acceptance alone is not delivery. Review actual
   SVG/PDF/editable-PPTX bytes and fidelity warnings, not renamed screenshots.
-- Spreadsheet prepare/apply is not editable PPTX import. Recording start and
-  stop/chunk/upload finalization remain explicit missing operations; device/
-  quality selection does not imply recording or permission consent.
+- Spreadsheet prepare/apply is not editable PPTX import (use `board.importPptx`).
+  Recording start may return `handoff_required` for the human; device/quality
+  selection does not imply recording or permission consent.
 
 ## Stable DOM markers for native UI control
 

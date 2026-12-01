@@ -172,8 +172,9 @@ reconstruct a design from nonempty-map fallbacks or force every project to 30fps
 Add render-required `width`/`height` from the returned `size` as described in
 `project-and-export.md`, then:
 
-1. Renderer `render.validate` with `{}` checks the active timeline; require
-   `canRender:true`. This is not validation of an arbitrary submitted snapshot.
+1. Renderer `render.validate` with `{}` (Desktop) or `{target:"cloud"}` checks the
+   active timeline and that renderer's blocking export preflight; require
+   `canRender:true` and an empty `checklist.exportIssues`. This is not validation of an arbitrary submitted snapshot.
 2. Obtain user approval for a render that incurs cost.
 3. Desktop `POST /api/render` with
    `{renderType:"design",data:<flat-design>,...approved-render-options}`; retain

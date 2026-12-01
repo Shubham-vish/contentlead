@@ -1,6 +1,6 @@
 ---
 name: cl-ai-clipping
-description: Extract viral short-form clips from long-form video. AI-powered transcript analysis, virality scoring (via the shared `cl-virality-scoring` skill), vertical reframing, and batch clip creation — all orchestrated through existing editor APIs.
+description: Extract viral short-form clips and edit native Clips templates through the editor bridge. Owns template preview/apply/remove, panel settings and In/Out marks, dual-view source framing, per-slot video assignment and crops, reference audio, optional timeline links and crop keyframes; also transcript scoring and batch clip creation. Saved episode shortlists and template-aware draft creation belong to cl-production.
 tags: clipping, viral, shorts, reels, tiktok, transcript, highlights, reframe, vertical, 9:16, batch
 ---
 
@@ -9,6 +9,12 @@ tags: clipping, viral, shorts, reels, tiktok, transcript, highlights, reframe, v
 > Turn a 30-minute podcast into 5 viral TikTok/Reels clips — entirely through the editor API.
 
 ## How It Works
+
+For the editor's **Clips templates / Frame sources** controls, read
+[`template-framing.md`](./template-framing.md) first. It documents the `clips.*`
+preview/apply workflow, same/different source assignment, normalized crops,
+audio/link options, panel settings and the crop-motion export limitation. Verify live command
+support before use; skill availability is not deployment evidence.
 
 For the saved episode shortlist, bounded provider discovery, reviewed boundaries,
 retry-safe draft batches, podcast director and delivery workflow, load
@@ -46,8 +52,17 @@ Source Video → Transcribe → Score Virality → Extract Clips → Reframe 9:1
 | Resize canvas | `editor.resize` | Set to 1080×1920 (9:16) |
 | Add trimmed video | `editor.addVideo` | Place trimmed source clip |
 | Crop to vertical | `editor.cropItem` | Center crop for 9:16 |
+| Native clip templates | `clips.listTemplates`, `clips.previewTemplate`, `clips.applyTemplate` | Reviewed editor-native layout/decor/caption styling |
+| Native panel controls | `ui.openTab` with `tab:"clips"`, `clips.getPanelState`, `clips.setPanelState` | Pending template/text, scope and marks, pane width and preview mute; no timeline apply |
+| Save In–Out as a moment | `clips.saveMarks` (same as **C** key) | Native shortlist save of the words inside In–Out; no timeline change; see `template-framing.md` |
+| Template-aware shortlist draft | `production.createDraft` with optional `clipTemplateId` | Accepted/selected saved candidate; template frozen before creation/recovery; see `cl-production` |
+| Source regions and assignments | `clips.getState`, `clips.beginFraming`, `clips.updateFraming`, `clips.trackFace`, `clips.applyFraming`, `clips.cancelFraming` | Native dual-view source pane and Desktop face-tracked crop keyframes; see `template-framing.md` |
+| Sync a second camera/recorder | `podcast.detectSync` → `podcast.previewSync` → `podcast.applySync` | Desktop audio-based offset estimate with confidence/drift; reviewed move of one source; see `cl-production` |
+| Remove template | `clips.previewTemplateRemoval`, `clips.removeTemplate` | Reviewed decoration removal; retains framing/caption styling |
 | Auto-caption clip | `editor.autoCaption` | Add captions to clip |
+| Export readiness | `render.validate` with `{target:"desktop"\|"cloud"\|"browser-fast"}` | `canRender:false` plus `checklist.exportIssues` (e.g. `source-framing-motion` for keyframed framing on cloud) |
 | Render | `POST /api/render` | Export final MP4 |
+| Drive the panels by UI (demos/tests) | `/api/ui` with `data-agent-id` markers | `editor.clips.*`, `editor.sourceFraming.*`, `timeline.*` — table in cl-editor `queries-and-state.md` |
 | Tab management | `GET /api/tabs`, `POST /api/tabs/<tabId>/activate` | Inspect/switch projects; pin every command to its intended tab |
 
 ---
@@ -502,6 +517,11 @@ in `cl-production` for supported sources.
 **⚠️ CRITICAL ORDER:** Tighten BEFORE adding captions. Captions applied to a pre-tightened timeline will fragment and break when segments are later removed.
 
 ### 3.4 Vertical reframing
+
+For template-based clips or multiple source regions, use the editor-native
+[`template-framing.md`](./template-framing.md) workflow instead of editing raw
+crop fields (it includes `clips.trackFace` for per-slot tracked crops). The face-tracking options below are separate; they do not assign
+template destinations.
 
 **Option A (Recommended — Dynamic face-tracked reframing):**
 

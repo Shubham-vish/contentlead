@@ -125,6 +125,35 @@ Native UI now uses these same review/upload/retry/apply stages. Closing its pane
 cancels un-applied work; it no longer silently clears failed background uploads
 and lets autosave strip missing page images.
 
+## PPTX import — editable native objects
+
+`board.importPptx` uses the **same parser and insertion code** as the Import
+PPTX panel (`components/utils/pptxImport.ts`): every slide becomes a frame with
+editable text, shapes, images, tables and connectors, inserted as one undo step.
+Local decks use the same explicit selected-file boundary as PDFs:
+
+```bash
+curl -s -X POST http://127.0.0.1:<port>/api/media/import -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"path":"/Users/me/Downloads/deck.pptx","userSelected":true}'
+```
+
+The file must be a regular `.pptx` (ZIP signature; legacy `.ppt` rejected) under
+an allowed user folder, max 100 MiB. Pass only the returned loopback `mediaUrl`:
+
+```json
+{"tabId":"<board-tabId>","type":"board.importPptx","params":{"expectedBoardId":"<boardId>","sourceUrl":"<returned mediaUrl>","fileName":"deck.pptx","x":0,"y":0,"columns":3,"scale":1}}
+```
+
+- Required: `sourceUrl` (loopback `/media` or HTTPS; no credentials/redirects;
+  streamed 100 MiB cap), `fileName` (`.pptx`), finite `x`,`y`. Optional
+  `scale` 0.25–3, `columns` 1–10, `autoLock`, `waitForImageUploads` (default
+  true, waits ≤120s). Max 200 slides (`capped:true` when truncated).
+- Result: `{deckId,slideCount,sourceSlideCount,capped,frameIds,objectIds,objectCount,images:{total,status,uploadedIds,failedIds},undo}`.
+  `images.status:"failed"|"partial"` means some slide images did not upload —
+  inspect/remove them before saving. `board.undo` removes the whole import.
+- The canvas is changed but **not saved**: run `board.save` afterwards. One
+  import at a time per renderer; a board switch mid-import fails without writing.
+
 ## Viewport — two independent axes
 
 There are **two** zoom systems on a board page, do not confuse them:
