@@ -557,6 +557,9 @@ lists `{code,itemId,message}` (for example `source-framing-motion`: animated
 source framing exports only with Desktop; `reverse`, `grade-keyframes`,
 `media-source-invalid`, `excerpt-clock`, or `design-unavailable` while a Frame
 sources session is still open). Any issue makes `canRender:false`.
+Local Desktop media (`http://127.0.0.1:<port>/media?...`) is also probed, so a
+deleted or unreadable local file appears in `checklist.mediaIssues[]` instead of
+passing as accessible.
 
 **Returns:** `{ canRender, target, checklist, warnings, stats }`
 
