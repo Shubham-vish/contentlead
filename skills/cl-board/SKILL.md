@@ -191,6 +191,26 @@ AFTER=$(curl -s -X POST http://127.0.0.1:$PORT/api/execute \
 echo "objects: $BEFORE → $AFTER"
 ```
 
+## Manual input model (mouse, pen, touch)
+
+Relevant when driving native `/api/ui` drags or CDP input, or when diagnosing a
+user's pen/touch report. Implementation: `whiteboardCanvas/hooks/usePointerInteractions.ts`.
+
+- One pointer drives the active tool at a time; the gesture is pointer-captured, so
+  strokes and drags continue over floating panels and outside the canvas.
+- Mouse and pen always use the active tool. Pen pressure, coalesced samples and
+  modifiers (Shift/Alt/Cmd) reach the tool. The pen eraser end erases for one stroke.
+- Fingers: with the select tool, a finger on an object drags it and on empty canvas
+  pans; tap selects or clears, double-tap edits, long-press (~0.5 s) opens the
+  context menu. With other tools a finger uses the tool until a pen has been seen
+  in the session, then it pans (pen-first mode). The pan tool always pans.
+- Two fingers pinch-zoom (0.05–5x) and abort any one-finger action; lifting one
+  continues panning without a jump. Fingers are ignored while the pen is down.
+- Resize handles and anchor dots work with mouse, pen and finger; dragging from an
+  anchor creates a connector without moving the source object.
+- Mac ThinkVision driver delivers fingers as mouse/wheel events, so finger rules
+  above apply mainly on iPad, Android and Windows touch screens.
+
 ## Persistence
 
 Board mutations are **applied to the canvas immediately** but are **NOT persisted** to the SkillTown DB until you either:
