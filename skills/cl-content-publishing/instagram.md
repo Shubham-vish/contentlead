@@ -59,11 +59,18 @@ Always call this first to get valid account IDs.
 | `limit` | | `10` | Max posts |
 | `mediaId` | | — | Fetch specific post by media ID |
 | `includeCta` | | `false` | Include CTA config per post |
+| `includeInsights` | | `false` | Add full performance stats per post (`insights`) |
 
-Returns posts with `id`, `caption`, `media_url`, `permalink`, `timestamp`, `like_count`, `media_type`, and optionally `cta`.
+Returns posts with `id`, `caption`, `media_url`, `permalink`, `timestamp`, `like_count`, `comments_count`, `media_type`, `media_product_type`, and optionally `cta`.
+
+With `includeInsights=true`, each post also gets `insights`. It contains views, reach, saves, shares, total interactions and, for reels, average watch time / skip rate. The data is the same as the website's per-reel insights strip.
+- A post may come back with `permissionError: true`. That means the account token lacks `instagram_business_manage_insights`, and the user must reconnect Instagram in ContentLead.
+- Up to 50 posts per call; keep `limit` small (10-20), because each post is a separate Graph call.
 
 ```bash
-curl "http://127.0.0.1:$PORT/api/bridge/instagram/posts?account=ig_abc123&limit=10&includeCta=true"   -H "Authorization: Bearer $TOKEN"
+curl "http://127.0.0.1:$PORT/api/bridge/instagram/posts?account=ig_abc123&limit=10&includeInsights=true"   -H "Authorization: Bearer $TOKEN"
+# one reel
+curl "http://127.0.0.1:$PORT/api/bridge/instagram/posts?account=ig_abc123&mediaId=1789...&includeInsights=true"   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### `GET /api/bridge/instagram/validate` — Check account health
