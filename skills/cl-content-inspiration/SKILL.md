@@ -74,6 +74,7 @@ Need to search a topic across sources?           → POST /api/bridge/inspiratio
 Need synced IG reels?                            → GET  /api/bridge/inspiration/feed
 Need a live pull for a specific creator?         → POST /creators, then POST /creators/refresh
 Need older posts from a creator?                 → POST /creators/load-older (fetches + saves the next older page; repeat while hasMore)
+Need IG posts WITHOUT adding the creator?        → POST /creators/fetch {identifier, cursor?, count?} (nothing saved; page with nextCursor)
 Need to refresh every tracked creator?           → POST /creators/refresh-all
 Need stored items (no scraping)?                 → GET  /creators/items?source=&identifier=&page=&limit=
 Need ongoing niche monitoring?                   → GET|POST /niches, POST /niches/:slug/refresh
@@ -120,6 +121,7 @@ Need web or GitHub research?                     → use built-in web search/fet
 | `POST /api/bridge/inspiration/creators/refresh` | Fetch + save one tracked creator's latest posts (all sources; IG uses the same Desktop fetcher as the UI) |
 | `POST /api/bridge/inspiration/creators/refresh-all` | Refresh all tracked creators (IG one at a time, stops after a rate limit) |
 | `POST /api/bridge/inspiration/creators/load-older` | Fetch + save the next page of OLDER posts from the platform; returns `nextCursor` + `hasMore` |
+| `POST /api/bridge/inspiration/creators/fetch` | Instagram only: fetch a page of any handle's posts WITHOUT tracking or saving (`identifier`, `cursor`, `count` ≤ 50); returns `items`, `nextCursor`, `hasMore`. Needs ContentLead built after 2026-12-23 (older apps return 404) |
 | `GET /api/bridge/inspiration/creators/items` | Page through a creator's saved posts (fast, no scraping) |
 | `POST /api/bridge/inspiration/creators/preview` | Preview a creator's profile + sample items before adding |
 | `DELETE /api/bridge/inspiration/creators/:identifier` | Remove a tracked creator |
@@ -175,7 +177,8 @@ These hit the same Desktop fetcher and save path as the Inspiration page's
 refresh / "Load older posts" buttons, and the open page reloads by itself. The
 same commands are available via `POST /api/execute` as
 `inspiration.refreshCreator`, `inspiration.refreshAll`,
-`inspiration.loadOlderPosts` and `inspiration.getCreatorItems`.
+`inspiration.loadOlderPosts` and `inspiration.getCreatorItems`;
+`inspiration.fetchCreatorPosts` is the untracked, non-saving fetch.
 
 ```bash
 # Latest posts (count: Instagram 1-50, default 12)
