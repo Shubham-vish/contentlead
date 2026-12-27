@@ -242,15 +242,18 @@ Replaces the current selection.
 {"type":"board.setTheme","params":{"theme": "dark"}}  // "dark" | "light"
 ```
 
-Only affects the board's UI chrome (grid color, connector default colors, etc.). Existing objects keep whatever colors they were set to.
+Only changes the current board UI light/dark state. It does not recolor existing
+objects or change the saved canvas background. Use `board.applyTheme` for object
+styles; deck themes are separate.
 
 ### `board.setBackground`
 
 ```jsonc
-{"type":"board.setBackground","params":{"color": "#0a0a0f"}}
+{"type":"board.setBackground","params":{"color": "#161929"}}
 ```
 
-Any valid CSS color string. Use rgba if you want translucency over a theme fallback.
+Any valid CSS color string. Updated renderers mark the board dirty and record an
+undo entry. Call `board.save` to persist it.
 
 ## Persistence
 
@@ -268,11 +271,16 @@ Any valid CSS color string. Use rgba if you want translucency over a theme fallb
 
 Calls `PUT /api/boards/[boardId]` with `{canvasData: JSON.stringify(state)}`. Title is saved separately with `board.setTitle`. Before serializing it:
 
-1. Waits up to 4 seconds for any in-flight blob uploads to finish (so you don't persist blob URLs). If the timer expires, it saves anyway rather than blocking forever.
-2. Runs the payload through `stripDataUrls` — anything with a `data:` or `blob:` URL is dropped.
-3. Clears the `isDirty` flag on success.
+1. Serializes saves and waits up to 10 seconds for this board's tracked uploads.
+2. Refuses to save on upload timeout or remaining transient media; preserves the
+   recoverable local canvas instead of stripping assets.
+3. Clears dirty state only if the same board still has the saved content.
+   `liveBoardUpdated:false` can accompany a successful old snapshot write.
 
-Call `board.save` explicitly at the end of a batch and inspect the response. A successful save does not guarantee pending local images were uploaded: stripped assets can be absent after reload. Concurrent-save revision protection and failed-upload recovery remain known limitations; avoid editing while saving and inspect important media.
+Call `board.save` explicitly after a batch and inspect the response. Styles and
+background are included. These guarantees require the updated renderer; older
+versions can strip transient assets. There is no server-side multi-tab/device
+conflict resolution. Verify important media and do not replay uncertain writes.
 
 ### `board.setTitle`
 
@@ -302,9 +310,11 @@ If you rename a board WHILE an image upload is running, the old bug was that the
 
 Autosave lives in the browser, not the bridge. The rules that matter to you:
 
-- Only re-armed on `!isDirty → isDirty` transitions (viewport pans, selection changes, hover don't reset the timer).
+- Re-armed on persisted content changes, not viewport pans, selection or hover.
 - 2-second debounce, but capped by a 10-second maxWait from the first dirty flag.
-- Silently stops after any 401/403 from `/api/boards/[boardId]` — so if you sign out mid-session, autosave stops trying.
+- Failed retryable saves back off; manual Retry and reconnect retry immediately.
+- Authentication failures pause automatic retries and show a save error. Sign in
+  again, then explicitly retry. Incomplete media remains open for recovery.
 
 For agents: never rely on autosave for correctness. Call `board.save` yourself at the end of every mutation batch.
 

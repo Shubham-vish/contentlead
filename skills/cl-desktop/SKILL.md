@@ -99,6 +99,40 @@ are missing; failed uploads hand off to the studio's native recovery.
 
 ## Outcomes and jobs
 
+### Desktop chrome appearance
+
+App settings (top-bar gear) has **General**, **Tabs**, **Top bar** and **Menus**
+sections. General contains theme/zoom/account controls; the other tabs edit
+independent Light and Dark palettes for their grouped colors. Expandable
+sections use indented two-column fields (one column in narrow panels).
+Tabs support arrow-key/Home/End navigation and stay visible while fields scroll.
+The palette controls cover active/inactive tabs and hover states, separators,
+text, borders, buttons, menus, local badges and window controls. Editing the other palette
+does not switch the workspace theme. Reset one field or one palette in the UI.
+Changes are local to this device **and app origin**, shared by its tabs;
+localhost and cloud remain separate. This is not Board styling or cloud sync.
+
+Use an explicit `tabId` with `POST /api/execute`. On updated Desktop, these
+app-level commands also work on non-editor pages. Discover them in
+`GET /api/capabilities?tabId=...`, then require successful
+`app.appearance.schema` from the loaded renderer before writing. Older native
+catalogs/readiness gates require an app update; do not restart unsaved work.
+
+| Command | Params |
+|---|---|
+| `app.appearance.schema` | `{}`; live field keys/groups, defaults, formats and commands |
+| `app.appearance.get` | `{}`; overrides and effective light/dark colors |
+| `app.appearance.update` | `{colors:{light?:{field:color|null},dark?:{field:color|null}},dryRun?:boolean}` |
+| `app.appearance.reset` | `{theme:"light"|"dark"|"all",dryRun?:boolean}` |
+
+Example: `{ "colors": { "dark": { "activeTabBackground": "#282335",
+"activeTabText": "#c3b8d3", "tabSeparator": "#51435f" } }, "dryRun": true }`.
+Validate with dryRun, then remove it to apply. Allowed colors: hex (including
+alpha) or rgb()/rgba(); `null` removes an override. Unknown keys and invalid
+colors reject the whole patch. Verify `applied:true`, `persisted:true` and read
+back with `get`; on timeout inspect before retrying. Color changes never save
+or modify the open canvas/timeline. Use `reset` to recover an unreadable palette.
+
 - Read HTTP status **and** JSON. HTTP200 can carry a failed/partial editor result.
 - Known JSON commands, reviewed JSON REST routes, publishing mutations and opted-in uploads reject HTML/non-JSON “success” as uncertain. Generic JSON mutations are not automatically replayed after auth-like failures. Calls/CRM/Meta retain only their explicitly recognized pre-execution session-auth retry.
 - Reconcile the saved object, attempt or job before retrying. Do not “repair” by deleting objects, switching accounts, restoring another project or resubmitting payment/publishing.

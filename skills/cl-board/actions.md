@@ -9,7 +9,7 @@ The board understands these `renderAs` values in `board.addNode`. Aliases `rende
 | renderAs | Description |
 |---|---|
 | `sticky` | Sticky-note. Colored fill, editable text, default 220×140. |
-| `shape` (default) | Geometric shape. Sub-type via `shapeType`: `rectangle`, `circle`, `ellipse`, `diamond`, `triangle`, `arrow`, `cylinder`, `cloud`, etc. |
+| `shape` (default) | Geometric shape. `shapeType`: `rectangle`, `circle`, `diamond`, `triangle`. Other values fail. |
 | `text` | Free-standing text. No fill background. |
 | `mermaid` | Mermaid diagram rendered from `mermaidCode`. |
 | `frame` | Titled bounding rectangle used to group content. |
@@ -24,7 +24,7 @@ The board understands these `renderAs` values in `board.addNode`. Aliases `rende
 
 ```jsonc
 {"type":"board.addNode","params":{
-  "renderAs": "sticky",       // required (see table); default "shape"
+  "renderAs": "shape",        // optional; default "shape"
   "x": 100,                   // required, world coord
   "y": 100,                   // required, world coord
   "width": 240,               // optional, sensible default per renderAs
@@ -39,13 +39,20 @@ The board understands these `renderAs` values in `board.addNode`. Aliases `rende
   "url": "https://…",         // ONLY for webview
   "html": "<h1>…</h1>",       // ONLY for html
   "points": [[0,0],[10,10]],  // ONLY for freehand
-  "animationStyle": "pulse",  // optional decorator
+  "animated": true,           // explicitly enable shape motion
+  "animationStyle": "pulse",
   "animatedIcon": "star"      // optional — see AnimatedIconId in types.ts
 }}
 // → { "action": "board.addNode", "executionTimeMs": 3, "objectId": "obj_abc123" }
 ```
 
-**Style inheritance**: if you omit `fillColor`/`strokeColor`, the executor finds the nearest existing shape/sticky and copies its aesthetics. This is why a batch produces a coherent-looking board without you having to think about colors.
+**Style inheritance**: omitted shape fill/stroke can inherit from the nearest existing shape. Connector routing/stroke/end arrow can inherit dominant connector styles. Use explicit styles when consistency matters.
+
+Call `board.query.capabilities` for accepted fields, enums and ranges. Shape
+`fontSize`/`bold`/`italic` normalize to `textSize`/`textBold`/`textItalic`; text
+`textColor`/`bold`/`italic` normalize to `color`/`fontWeight`/`fontStyle`; freehand
+`strokeColor` maps to `color`. Sticky `color` is a named palette value
+(`yellow|blue|green|pink|purple|orange`), not arbitrary hex.
 
 ### Image sizing — two ways
 
@@ -97,7 +104,7 @@ Use this to annotate diagrams: draw circles around important nodes, underline ti
   "fill": "#ef4444",
   "x": 200, "y": 300,
   "width": 320, "height": 200
-  // any field valid on `addNode` can be set here
+  // native object fields; use query.capabilities for visual fields
 }}
 // → { "action": "board.editNode", "objectId": "obj_abc123" }
 ```
@@ -139,7 +146,15 @@ Silently skips IDs that don't exist. Also removes any connectors that referenced
 // → { "action":"board.addConnector", "objectId": "obj_conn_x" }
 ```
 
-The connector will pick the best anchor points on both nodes automatically. If you want to pin specific anchors, pass `fromAnchor` / `toAnchor` (one of `top`, `right`, `bottom`, `left`, `center`).
+The connector picks anchors automatically. At creation, `fromAnchor` / `toAnchor`
+accept `top`, `right`, `bottom`, `left`; `center` is not supported.
+
+For a fixed arrowhead plus moving dots, set `endArrow:"arrow"`, `animated:true`,
+`animationStyle:"dot-train"`. Optional `animationColor` sets the moving dots/arrows
+independently of `strokeColor` (empty follows the line). `animationDirection` is
+`forward|reverse`, speed is 0.3–3, scale is 1–5 and arrowSize is 0.1–3.
+Create and edit accept the same visual fields, including label color/size,
+position/background/border and continuous `labelT` (0–1).
 
 ## `board.editConnector`
 
@@ -188,32 +203,33 @@ The board can double as a slide-deck editor. Every "slide" is a large frame with
 
 ```jsonc
 {"type":"board.addSlide","params":{
-  "layout": "titleAndBullets",   // see `slideLayouts.ts` for the full list
-  "theme": "midnight",           // see `DECK_THEMES` in `slideLayouts.ts`
-  "props": {                     // layout-specific props
-    "title": "Q3 Roadmap",
-    "bullets": ["Ship boards bridge", "Rewrite pdf import", "Ship voice cloning"]
-  },
+  "layout": "title-content",
+  "theme": "dark-modern",
+  "title": "Q3 Roadmap",
+  "texts": ["Q3 Roadmap", "Ship boards bridge\nImprove PDF import\nShip voice cloning"],
   "x": 0,  "y": 0                // top-left corner of the slide frame
 }}
 // → { "objectId": "obj_frame_x", "objectIds": ["obj_frame_x", "obj_title_x", "obj_bullets_x"] }
 ```
 
-The result includes both the parent frame ID and every child object created inside it.
+The result includes the frame ID and all children. `title` names the frame;
+`texts` replaces text placeholders in their layout order. Discover layout and
+deck-theme IDs via `board.query.capabilities`. Invalid IDs and `props` fail instead
+of silently using another layout.
 
 ### `board.generateDeck` — multiple slides
 
 ```jsonc
 {"type":"board.generateDeck","params":{
-  "theme": "midnight",
+  "theme": "dark-modern",
   "slides": [
-    {"layout":"titleOnly",       "props":{"title":"Q3 Roadmap"}},
-    {"layout":"titleAndBullets", "props":{"title":"Wins","bullets":["A","B","C"]}},
-    {"layout":"quote",           "props":{"quote":"Stay hungry.","author":"SJ"}}
+    {"layout":"title", "title":"Q3 Roadmap", "texts":["Q3 Roadmap","Our next steps"]},
+    {"layout":"title-content", "title":"Wins", "texts":["Wins","A\nB\nC"]},
+    {"layout":"quote", "texts":["Keep building.","The team"]}
   ],
-  "startX": 0,
-  "startY": 0,
-  "gapPx": 240
+  "x": 0,
+  "y": 0,
+  "gap": 240
 }}
 // → { "objectIds": ["obj_1","obj_2","obj_3",...] }  (every child object)
 ```
@@ -225,6 +241,42 @@ The result includes both the parent frame ID and every child object created insi
 ```
 
 Reads every slide frame currently on the board and re-styles them + their child objects to the new theme.
+
+## `board.applyTheme` — style selected objects or a whole board
+
+Discover first: `board.query.capabilities` returns built-in and locally saved
+native `themes`, separate
+`deckThemes`, `slideLayouts`, and `visualStyles` (per-type fields and ranges).
+Choose a native preset, custom `styles`, or both. Geometry, text and connections
+stay intact. Presets preserve animation settings; explicit `styles` may change them.
+
+```jsonc
+{"type":"board.applyTheme","params":{
+  "scope":"all",
+  "theme":"blueprint",
+  "backgroundColor":"#161929",
+  "styles":{
+    "shape":{"fillColor":"#1e293b","textColor":"#f8fafc"},
+    "connector":{"endArrow":"arrow","animated":true,"animationStyle":"dot-train","animationColor":"#a78bfa"}
+  },
+  "dryRun":true
+}}
+```
+
+Inspect `objectIds`, `skippedIds` and `backgroundChanged`, then send the same
+parameters with `dryRun:false`. Finish with `board.save`.
+
+- Omitted `scope` means current selection. Use `scope:"all"` only when asked.
+- Alternatively provide `ids:[...]` and omit scope. Invalid IDs fail before edits.
+- Locked objects are skipped unless `includeLocked:true` is explicitly appropriate.
+- Background changes require `scope:"all"`; selection styling never changes it.
+- One undo restores both objects and background. Preview does not mutate history.
+- Presets come from the native Style Templates panel, but this command styles
+  existing objects; it does not change future-drawing defaults or recolor embedded
+  media/HTML/mermaid internals. Use their native editing fields where supported.
+- Custom table styles accept `borderColor`, `headerBgColor`, `cellBgColor`,
+  `textColor`, `fontSize` and `fontFamily`; charts expose `colorScheme`,
+  `showLegend` and `showValues`. Imported content/data is not replaced.
 
 ## Layout & transform commands
 
@@ -317,7 +369,7 @@ Rules:
 - One undo entry covers the entire batch. `board.undo` reverses all of it in one shot.
 - Max reasonable size is ~100 actions before latency starts to matter.
 
-Only executor actions are accepted inside `board.batch`: object CRUD, connectors, mindmap creation/layout/folding, group/lock/z-order, slides/decks, duplicate/align/distribute/transforms. Queries, save/reload, screenshot, reveal, style registration, section layout, viewport and history commands must be sent separately.
+Only executor actions are accepted inside `board.batch`: object CRUD, connectors, mindmap creation/layout/folding, group/lock/z-order, slides/decks, duplicate/align/distribute/transforms, applyTheme and setBackground. Queries, save/reload, screenshot, reveal, style registration, section layout, viewport and history commands must be sent separately.
 
 ## `board.deleteRegion` — bounded-box eraser
 
@@ -454,8 +506,8 @@ If neither `region` nor `ids` is provided, exports the bbox of ALL objects (with
 **Rename a bunch of frames at once** (no `bulk` op — use a batch):
 ```jsonc
 {"type":"board.batch","params":{"actions":[
-  {"type":"board.editNode","params":{"id":"obj_frame_1","text":"Chapter 1"}},
-  {"type":"board.editNode","params":{"id":"obj_frame_2","text":"Chapter 2"}}
+  {"type":"board.editNode","params":{"id":"obj_frame_1","title":"Chapter 1"}},
+  {"type":"board.editNode","params":{"id":"obj_frame_2","title":"Chapter 2"}}
 ]}}
 ```
 
@@ -487,6 +539,51 @@ Normal expansion never recursively opens descendants: the second step exposes di
 
 For the draggable add control and label placement, use `board.editNode` with `mindmapAddDx`, `mindmapAddDy`, and `mindmapTextPlacement:"above"|"on"|"below"`. Offsets are relative to the default button position; reset both to `0`. Recolor an existing branch by querying its connectors and editing `strokeColor` on the relevant IDs; new children inherit their parent's incoming connector styling. Hover rings and reachable minus controls are UI feedback, not separate commands.
 
+### Per-map control sizes
+
+Discover `board.mindmap.setControls` in the loaded renderer and installed
+Desktop catalog, then read `board.query.capabilities.mindmapControls` for
+defaults, groups and ranges. Source support does not update a running Desktop
+catalog or deployed backend automatically.
+
+```jsonc
+{"type":"board.mindmap.setControls","params":{
+  "objectId":"branch1",
+  "settings":{
+    "mode":"custom",
+    "addSize":32,"addIconSize":18,
+    "collapseSize":24,"collapseIconSize":12,
+    "expandSize":28,"expandIconSize":16,
+    "chipSize":28,"chipIconSize":16
+  }
+}}
+// -> {rootId, settings, changed}
+```
+
+Target any mindmap node; only its resolved root stores the settings, inherited
+by existing and future descendants. Other maps are unchanged. Ambiguous/cyclic
+ancestry, non-map nodes and locked targets/roots fail. Partial settings merge;
+unknown fields, invalid modes and non-finite/out-of-range numbers fail.
+
+- Circle diameters and chip height: 12-40 screen px. Symbols: 6-32 px, capped
+  at the circle/height minus 4px so they fit.
+- `add*` controls the plus; `collapse*` the corner minus; `expand*` both fold
+  and expand chevrons; `chip*` the collapsed-node pill and its chevron.
+- Custom sizes stay fixed on screen through font/zoom changes. Auto retains
+  the original font/zoom behavior; `{mode:"auto"}` preserves custom values for
+  later reuse. Send the discovered `defaults` to reset the map completely.
+- Click targets remain at least 24px, or 44px on coarse-pointer devices,
+  regardless of small visible circles. Dense maps may still need panning.
+- Native UI: select a node, open **Mind map controls** in Properties. Numeric
+  edits and slider gestures use the normal undo stack; the section applies to
+  the entire map, not just the selected node.
+
+`board.query.objects` exposes `mindmapRootId` and effective `mindmapControls`.
+Raw object/snapshot reads include the persisted root field. Save with
+`board.save`; undo/redo and normal board reload preserve this contract.
+These are affordance sizes, not connector arrowhead sizes, node fonts, or
+account-wide toolbar sizing.
+
 ### Starting a tree from scratch
 
 The root node is a plain `text` object with the mindmap sentinel in its metadata. `board.addNode` supports it directly:
@@ -498,7 +595,7 @@ The root node is a plain `text` object with the mindmap sentinel in its metadata
   "x": 500, "y": 400,
   "width": 200, "height": 60,
   "text": "AI Content Stack",
-  "fontSize": 22, "fontWeight": 700,
+  "fontSize": 22, "fontWeight": "bold",
   "metadata": { "mindmapKind": "root" }
 }}
 ```
@@ -606,22 +703,24 @@ Then `board.screenshot` on the whole tree. Fully expand for a second shot with `
 ### Other gaps (still-supported workarounds)
 
 - **Setting connector waypoints.** The executor picks anchors automatically.
-- **Applying animation presets in bulk.** You can pass `animationStyle` per node, but there's no "animate everything selected" command.
+- **Bulk animation:** use `board.applyTheme` with per-type `styles`; shape and connector animation enums differ.
 - **Uploading images from local paths.** For remote URLs use `board.addImage`; for a raw file you already have on disk, see `viewport-and-io.md` for the `/api/boards/upload` endpoint.
 - **Auto-layout of a whole tree/graph.** ~~Solved for mindmap-shaped trees — see `board.mindmap.layout` below.~~ For arbitrary DAGs, `board.align` + `board.distribute` are still the primitives.
 - **Image search from providers other than Pexels.** `board.query.searchImages` is Pexels-only; use a general web-image tool for Google/Unsplash then feed the resulting URL to `board.addImage`.
 
-## `board.defineStyle` — register a session-scoped style token
+## `board.defineStyle` — register a board-scoped style token
 
 Save a property bag under a name once, then apply it to any subsequent `board.addNode` / `board.editNode` / `board.addSection` by passing `styleId: "<name>"` in that command's params.
 
-> ⚠️ **Session-scoped only.** Tokens live in the Zustand store for the lifetime of the board tab. They are NOT persisted to Cosmos. Reloading (`board.reload`) or reopening the board wipes them. Re-register at the top of every session.
+Updated renderers persist tokens with `board.save` and restore them only for that
+board. Older renderers remain session-only: check `board.query.capabilities`.
+Registration/deletion marks the board dirty but is not undo-logged.
 
 | param | required | default | description |
 |---|---|---|---|
 | `id` | yes | — | Token name, e.g. `"hero-title"`. Alphanumeric + hyphen recommended. |
 | `style` | yes | — | Property bag: `fillColor`, `strokeColor`, `textColor`, `fontSize`, `bold`, `fontFamily`, `borderRadius`, `opacity`, `background`, `borderColor`, `borderWidth`, etc. |
-| `replace` | no | `false` | If `true`, overwrite the whole token; else deep-merge into existing. |
+| `replace` | no | `false` | If `true`, overwrite the whole token; else shallow-merge properties into existing. |
 
 ```jsonc
 {"type":"board.defineStyle","params":{
@@ -634,7 +733,7 @@ Save a property bag under a name once, then apply it to any subsequent `board.ad
     "fontFamily": "Inter, sans-serif"
   }
 }}
-// → { "id": "hero-title", "keys": ["fillColor","textColor","fontSize","bold","fontFamily"], "replaced": false, "sessionScoped": true }
+// → { "id": "hero-title", "keys": ["fillColor","textColor","fontSize","bold","fontFamily"], "replaced": false, "sessionScoped": false, "persistedOnSave": true }
 ```
 
 Then apply it:
@@ -650,6 +749,13 @@ Then apply it:
 ```
 
 **Precedence:** caller params always win over token values. An unknown `styleId` fails fast with `Error: unknown styleId: <id>. Define it first with board.defineStyle` — this catches typos rather than silently ignoring them.
+
+Aliases normalize per target before merging, so explicit `color` overrides a
+token's `textColor` on text, and `fontWeight:"normal"` overrides `bold:true`.
+Tokens support arrow/flow/shape animation fields as well as typography and color.
+Only applicable fields are applied to each object type; use type-specific tokens
+for different animation enums. Nonvisual keys are reported in `rejectedKeys`;
+invalid visual values fail validation.
 
 ## `board.deleteStyle` — remove a style token
 

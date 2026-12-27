@@ -231,7 +231,7 @@ Checkpoints are lightweight — creating one costs two integers, not a snapshot.
 
 ## `board.query.styles` — list every registered style token
 
-Read-only inspection of the session-scoped style-token registry populated by `board.defineStyle`.
+Read-only inspection of board-scoped visual tokens populated by `board.defineStyle`.
 
 ```jsonc
 {"type":"board.query.styles","params":{}}
@@ -245,4 +245,16 @@ Read-only inspection of the session-scoped style-token registry populated by `bo
 // }
 ```
 
-Empty result → `{ "styles": {}, "count": 0 }`. Tokens are **not persisted**; expect an empty result at the top of every new session until you re-register them.
+Empty result → `{ "styles": {}, "count": 0 }`. Updated renderers persist tokens
+with the board. Legacy renderers are session-only.
+
+## `board.query.capabilities` — live visual contract
+
+Returns `visualStyles` (version, renderAs, aliases, shape types, anchors,
+animation enums, field validation rules and per-type applicable keys), native
+`themes` (built-in plus locally saved native templates), `slideLayouts`, and separate `deckThemes`. Use the renderer response,
+not guessed preset names. Require this command in runtime discovery first.
+
+The built-in AI's `get_board_capabilities()` pseudo-tool receives the same
+contract in its per-message snapshot. Object details include `appearance` with
+native styling fields; snapshots remain bounded, not complete large-board dumps.

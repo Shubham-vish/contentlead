@@ -24,7 +24,8 @@ IDEA → RESEARCH → SCRIPT → PRODUCE (edit / voice / media) → CLIP → PUB
 | **`cl-virality-scoring`** | The single 0–100 virality rubric (8 signals). Medium-agnostic — judges "is this viral?" for a clip, a written script, a hook line, a post idea, or a thumbnail. | `cl-ai-clipping`, `cl-script-evaluator`, `cl-dialogue-story`, `cl-content-style` |
 | **`cl-editor`** | Master router for the ContentLead desktop video editor (290 source renderer names, including native freeze frame; verify live capabilities). Load first before any editor command; it explains the local HTTP API. | every skill that touches the editor |
 | **`cl-production`** | Reviewed episode clipping, discovery, podcast camera/director/sync, tightening, derived drafts, finishing recipes and delivery through desktop commands. | `cl-ai-clipping`, `cl-editor`, podcast production agents |
-| **`cl-board`** | ContentLead Boards via the Desktop bridge: diagrams, staged mindmap reveal and whole-branch controls, connector routing/patterns/markers, search-and-reveal, screenshots, saving, command discovery, and library web API reference. Do NOT use for video editing. | any skill that needs to draw or arrange on a canvas |
+| **`cl-board`** | ContentLead Boards: diagrams, mindmaps, saved styles, selected/all-object themes, arrows/animated flows, visual capability discovery, screenshots, saving and library APIs. Not video editing. | any skill that needs to draw, style or arrange a canvas |
+| **`cl-board-settings`** | Board appearance palettes, input and button colors, sizing, Touch Pen pressure, workspace preferences and account-sync receipts. Not drawing styles. | customize Board controls through `board.settings.*` |
 
 **Rule:** if you need to score how viral something is, load `cl-virality-scoring`. Do NOT write ad-hoc scoring heuristics anywhere else.
 

@@ -1,6 +1,6 @@
 ---
 name: cl-board
-description: Control the ContentLead Whiteboard (Boards) from any AI terminal. Same desktop bridge as cl-editor — different command surface. Use for building diagrams, mind maps, flowcharts, slide decks, sticky-note brainstorms, and anything else that belongs on a canvas rather than a video timeline. Do NOT use this for video editing (that is cl-editor).
+description: "Control ContentLead Boards through the Desktop bridge: diagrams, mind maps, slide decks, canvas backgrounds, saved visual styles, selected/all-object themes, arrows and animated flows. Discover per-type fields and supported presets before editing. Not video editing (cl-editor)."
 tags: whiteboard, boards, diagrams, mind-maps, flowcharts, slide-decks
 ---
 
@@ -20,6 +20,7 @@ Companion skill to `cl-editor`. Same discovery file (`~/.skilltown-desktop/api.j
 | Build a slide deck as canvas frames | `cl-board` |
 | Brainstorm on sticky notes / connectors | `cl-board` |
 | Sketch a wireframe / architecture picture | `cl-board` |
+| Customize interface colors/sizes, Touch Pen and account preferences | `cl-board-settings` |
 
 The two bridges coexist. If both an editor tab and a board tab are open, you MUST pass `tabId` in every `/api/execute` body — the desktop returns HTTP 409 otherwise with the full tab list to pick from.
 
@@ -100,9 +101,12 @@ Desktop catalog; these additions are not proof an older app is updated.
 | `board.addConnector`, `board.editConnector` | Connectors between objects | Yes |
 | `board.addMindmapChild`, `board.mindmap.layout` | Create children with shared mindmap styling; reflow a subtree | Yes |
 | `board.mindmap.expand`, `board.mindmap.collapse` | UI-equivalent folding: `scope: "step"` (default) or `"subtree"` | Yes, when changed |
+| `board.mindmap.setControls` | Per-map Auto/Custom add, fold-arrow, minus and collapsed-chip circle/symbol sizes, inherited from the root | Yes, when changed |
 | `board.toggleCollapse`, `board.collapseAllDescendants` | Legacy folding commands; see compatibility notes in `actions.md` | Yes |
 | `board.revealObject` | Reveal an object's ancestor path, select it, and frame it like a search result | Fold changes only |
 | `board.query.commands` | Actual command names supported by the loaded board renderer | No |
+| `board.query.capabilities` | Live visual schema, per-object fields, animations, native presets, slide layouts and deck themes | No |
+| `board.applyTheme` | Native preset and/or per-type styles on selection, explicit IDs or all objects; preview with `dryRun` | Yes (one entry) |
 | `board.groupObjects`, `board.ungroupObjects`, `board.lockObjects` | Selection ops | Yes |
 | `board.duplicate` | Clone one or many objects with an offset | Yes |
 | `board.align`, `board.distribute` | Multi-object alignment (2+) / distribution (3+) | Yes |
@@ -113,7 +117,7 @@ Desktop catalog; these additions are not proof an older app is updated.
 | `board.undo`, `board.redo`, `board.deleteAll` | History control | (special) |
 | `board.setViewport`, `board.zoomToFit`, `board.panBy` | Camera | No |
 | `board.select`, `board.selectAll`, `board.clearSelection` | Selection | No |
-| `board.setTheme`, `board.setBackground` | Canvas appearance | No |
+| `board.setTheme` / `board.setBackground` | UI light/dark / saved canvas background | UI: no; background: yes |
 | `board.togglePanels` | Show/hide overlays (ai, external, minimap, ruler, layers, toolbar). Convenience `hideAll: true`. Returns `previous` state. | No |
 | `board.screenshot` | Capture a world region (or `ids` bbox) as base64 PNG/JPEG. Auto hides overlays, restores viewport & panels. | No |
 | `board.screenshot.multi` | Sequential capture of many regions with one hide/restore cycle. Returns `{ shots: [...] }`. | No |
@@ -122,13 +126,20 @@ Desktop catalog; these additions are not proof an older app is updated.
 | `board.exportGif.start/status/cancel` | Native GIF job, progress and cooperative cancellation; completed status returns actual bytes | No |
 | `board.importSpreadsheet.prepare/apply/discard` | Bounded XLSX/XLS/CSV parsing, reviewed sheet manifest and shared native table placement | Apply only |
 | `board.checkpoint`, `board.restoreCheckpoint`, `board.query.checkpoints`, `board.deleteCheckpoint` | Named bookmarks over the undo stack. Restore = `undo()` loop until depth matches. | Special |
-| `board.defineStyle`, `board.deleteStyle`, `board.query.styles` | Session-scoped named style presets. Reference via `styleId` on any command. | No (session-scoped, not persisted) |
+| `board.defineStyle`, `board.deleteStyle`, `board.query.styles` | Board-scoped visual tokens, persisted with `board.save`. `styleId` on add/edit nodes/connectors and sections. | No |
 | `board.addSection` | Titled frame that auto-lays out its children (stack / row / grid) — one atomic undo entry. | Yes |
 | `board.save`, `board.setTitle`, `board.reload` | Persistence (`/api/boards/[boardId]`) | N/A |
 
 **`renderAs` supported by `board.addNode`:** `sticky`, `shape`, `text`, `mermaid`, `frame`, `doc`, `image`, `freehand`/`draw`/`path`, `html`, `webview`/`iframe`/`embed`, `video`.
 
 Full parameter reference: `queries.md`, `actions.md`, `viewport-and-io.md` in this skill folder.
+
+**Styling version gate:** require `board.query.capabilities` and `board.applyTheme`
+in both runtime command discovery and the Desktop catalog. Older renderers keep
+style tokens only for the session and do not have the new bulk-theme behavior.
+Read capabilities before choosing property names or presets; do not infer support
+from this installed document alone. UI theme, background, object presets and deck
+themes are different settings. See `actions.md` for the preview/apply recipe.
 
 ## Skill Routing Table
 
@@ -220,14 +231,20 @@ Board mutations are **applied to the canvas immediately** but are **NOT persiste
 
 `board.setTitle` persists the title only, never the canvas.
 
-After a batch, call `board.save` and check its response. Local `blob:`/`data:` assets are stripped if uploads have not completed; successful saving is not proof those assets survived. Concurrent-save and upload-recovery limitations remain; avoid editing during a save and verify important media.
+After a batch, call `board.save` and check its response. Updated renderers serialize
+saves, wait up to 10 seconds for uploads, and refuse incomplete/transient media
+instead of stripping it. `liveBoardUpdated:false` means a successful server write
+did not clean the current canvas; inspect current state before saving again.
+This is not server-side conflict resolution between different tabs or devices.
+Older renderers may still strip local media; verify the loaded capabilities first.
 
 ## Undo Semantics
 
 - Executor object mutations use the normal canvas history. No-op folding adds no entry.
 - `board.batch` pushes ONE undo entry for the entire batch.
 - `board.undo` / `board.redo` operate on the same stack that Cmd-Z uses in the UI.
-- Viewport / selection / theme changes are NOT undo-logged.
+- Viewport / selection / UI light-dark changes are NOT undo-logged.
+- Object-theme application and canvas background changes are undoable.
 
 ## Command discovery
 
