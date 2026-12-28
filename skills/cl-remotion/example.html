@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style example — cl-remotion (Remotion scene theme)</title>
+<style>
+/* Values mirror @shubham-vish/remotion-templates dist/scenes/_theme.js (COLORS, SHADOWS, LAYOUT, fonts). */
+:root{
+  --heading:Montserrat,"Arial Black","Helvetica Neue",system-ui,sans-serif;
+  --body:Poppins,"Avenir Next","Segoe UI",system-ui,sans-serif;
+  --hand:"Patrick Hand","Comic Sans MS","Marker Felt",cursive;
+  --sans:"Open Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --script:Caveat,"Bradley Hand","Snell Roundhand",cursive;
+  --code:"Fira Code",Consolas,"Courier New",monospace;
+  --impact:Impact,"Arial Black",sans-serif;
+  --bgPrimary:#000000;--bgDark:#0A0A0A;--bgPanel:#121212;
+  --accentPurple:#8A2BE2;--accentPurpleLight:#BC4AEF;--accentPurpleBright:#9E58E8;--textAccent:#8C1EFF;--glowPurple:#B17FFF;--cardPurple:#6A1FA5;--gradientPurple:#9A4BDC;
+  --accentCyan:#00FFFF;--accentGold:#FFD27F;--accentOrange:#FF6600;--accentBlue:#4D9FED;--accentYellow:#FFD500;
+  --textPrimary:#FFFFFF;--textSecondary:#D0D0D0;--textDimmed:#808080;--textYellow:#FFD700;
+  --subtitleBg:rgba(0,0,0,.60);--captionBg:rgba(0,0,0,.7);--overlayLight:rgba(255,255,255,.08);
+  --navyDeep:#001835;--chartBg:#03244F;--chartLine:#FFA500;--chartGlow:#FFCE47;
+  --lowerThirdBg:#00FFF0;--lowerThirdText:#0A1325;--editorDark:#282C34;--consoleGreen:#00FF00;
+  --synGreen:#98C379;--synYellow:#E5C07B;--synPurple:#C678DD;--synBlue:#ADD8E6;
+  --neonLime:#C2FF00;--neonPink:#FF73D9;--bubbleBorder:#FF69B4;
+  --panel:0 8px 30px rgba(0,0,0,.6);--panelLg:0 12px 48px rgba(0,0,0,.7);
+  --glowOrange:0 0 20px #FF660080,0 0 60px #FF660030;--glowBlue:0 0 20px #4D9FED80;
+  --glowGold:0 0 15px #FFD50060,0 0 40px #FFD50020;--glowCyan:0 0 15px #00FFFF60,0 0 40px #00FFFF20;
+  --glowFire:0 0 20px #FF450060,0 0 50px #CC220030;--cardFloat:0 8px 30px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);
+  --textGlow:0 0 30px #FF660040;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bgPrimary);color:var(--textSecondary);font:14px/1.5 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding:12px}
+h1,h2,h3{font-family:var(--heading);color:var(--textPrimary);margin:0}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:var(--radius);background:linear-gradient(135deg,#1a0633,var(--bgPanel));border:1px solid #2a1747;margin-bottom:12px}
+.banner h1{font-size:18px;font-weight:800}
+.banner p{margin:2px 0 0;font-size:12px;color:var(--textDimmed)}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font:700 13px var(--heading);border:0;border-radius:10px;padding:8px 14px;cursor:pointer;background:var(--accentPurple);color:#fff;box-shadow:0 0 14px #8A2BE260}
+.btn:hover{background:var(--cardPurple)}
+.btn.alt{background:var(--bgPanel);color:var(--textSecondary);box-shadow:inset 0 0 0 1px #333}
+.btn.alt:hover{background:#0c0c0c}
+.btn:focus-visible{outline:2px solid var(--glowPurple);outline-offset:2px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accentGold);border:1px dashed var(--accentGold);border-radius:6px;padding:1px 6px}
+section{background:var(--bgDark);border:1px solid #1d1d1d;border-radius:var(--radius);padding:14px;margin-bottom:12px}
+section>h2{font-size:15px;margin-bottom:8px;font-weight:700}
+.note{font-size:12px;color:var(--textDimmed);margin:0 0 8px}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-family:var(--heading);color:var(--accentGold);font-weight:700;padding:5px 6px;border-bottom:1px solid #2a2a2a;white-space:nowrap}
+td{padding:5px 6px;border-bottom:1px solid #161616;vertical-align:middle}
+code{font-family:var(--code);font-size:11.5px;color:var(--synYellow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{border-radius:10px;overflow:hidden;background:var(--bgPanel);border:1px solid #222}
+.sw .c{height:44px}
+.sw div.l{padding:5px 8px;font-size:11px;line-height:1.35}
+.sw b{display:block;color:var(--textPrimary);font-family:var(--code);font-weight:500;font-size:11px}
+.grp{font:700 12px var(--heading);color:var(--glowPurple);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.glow{height:70px;border-radius:12px;background:var(--bgPanel);display:flex;align-items:center;justify-content:center;font:700 12px var(--code);color:var(--textPrimary);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:600 11.5px var(--code);padding:3px 9px;border-radius:999px;background:var(--overlayLight);color:var(--textSecondary);border:1px solid #2a2a2a}
+.chips span.cat{font-family:var(--body);color:var(--glowPurple);border-color:#3b1d66}
+/* Frames */
+.frames{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.fr{flex:0 0 auto}
+.fr figcaption{font-size:11.5px;color:var(--textDimmed);margin-top:6px;max-width:270px}
+.f{position:relative;overflow:hidden;border-radius:12px;background:var(--bgPrimary);box-shadow:var(--panelLg);container-type:inline-size;isolation:isolate}
+.v{width:270px;aspect-ratio:9/16}
+.h{width:480px;aspect-ratio:16/9}
+.h+figcaption{max-width:480px}
+body.paused .f *,body.paused .f::before,body.paused .f::after{animation-play-state:paused!important}
+.purpleBg{background:radial-gradient(120% 80% at 50% 0%,#3a0f6b 0%,#14042a 45%,#000 100%)}
+.gridBg{background-color:var(--bgDark);background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:9% 9%}
+.vignette::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);pointer-events:none;z-index:5}
+.particles i{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--glowPurple);opacity:.6;animation:float 6s linear infinite}
+@keyframes float{from{transform:translateY(40cqw);opacity:0}20%{opacity:.7}to{transform:translateY(-120cqw);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:var(--glowGold)}50%{box-shadow:0 0 24px #FFD500a0,0 0 60px #FFD50040}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes type{from{width:0}to{width:100%}}
+@keyframes blink{50%{opacity:0}}
+@keyframes slideIn{from{transform:translateX(-110%)}to{transform:none}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.loop{animation-duration:4s!important;animation-iteration-count:infinite!important}
+/* title hook */
+.hook{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8%}
+.hook .kicker{font:700 4.6cqw var(--body);color:var(--accentCyan);letter-spacing:.2em;text-transform:uppercase;animation:rise .6s both;text-shadow:0 0 10px #00FFFF60}
+.hook h3{font:900 11cqw/1.02 var(--heading);text-transform:uppercase;margin:4% 0;animation:rise .7s .2s both}
+.hook h3 .hl{color:var(--textYellow);text-shadow:var(--textGlow)}
+.hook h3 .p{color:var(--accentPurpleLight)}
+.hook .sub{font:500 4.4cqw var(--body);color:var(--textSecondary);animation:rise .7s .45s both}
+.highlightBox{display:inline-block;padding:0 2%;background:var(--accentPurple);color:#fff;border-radius:6px}
+/* stat card */
+.stat{display:flex;align-items:center;justify-content:center;padding:8%}
+.statCard{width:100%;border-radius:var(--radius);background:linear-gradient(160deg,var(--cardPurple),#2a0b4a);box-shadow:var(--cardFloat),0 0 30px #8A2BE250;padding:10% 8%;text-align:center;animation:pop .7s both}
+.statCard .lbl{font:600 4.4cqw var(--body);color:var(--textSecondary)}
+.statCard .num{font:900 22cqw/1 var(--heading);color:var(--textYellow);text-shadow:0 0 18px #FFD50070;margin:6% 0}
+.statCard .d{display:inline-block;font:700 4cqw var(--code);color:var(--neonLime);background:#C2FF0018;border-radius:999px;padding:1% 5%}
+/* bar reveal */
+.chart{background:linear-gradient(180deg,var(--navyDeep),var(--chartBg));padding:6% 6% 8%}
+.chart h3{font:800 5.4cqw var(--heading);margin-bottom:4%}
+.chart.h h3{font-size:3.4cqw}
+.bars{position:absolute;left:6%;right:6%;bottom:9%;top:22%;display:flex;align-items:flex-end;gap:5%;border-bottom:2px solid #ffffff30}
+.bars div{flex:1;border-radius:6px 6px 0 0;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.9,.3,1.2) both;position:relative;background:linear-gradient(180deg,var(--chartGlow),var(--chartLine))}
+.bars div:nth-child(2){animation-delay:.15s}.bars div:nth-child(3){animation-delay:.3s}.bars div:nth-child(4){animation-delay:.45s}.bars div:nth-child(5){animation-delay:.6s}
+.bars div.best{background:linear-gradient(180deg,var(--glowPurple),var(--accentPurple));box-shadow:0 0 18px #8A2BE290}
+.bars span{position:absolute;top:-1.6em;left:0;right:0;text-align:center;font:700 3.6cqw var(--code);color:#fff}
+.h .bars span{font-size:2.2cqw}
+/* code card */
+.codeS{padding:6%;display:flex;flex-direction:column;justify-content:center;gap:5%}
+.editor{border-radius:12px;background:var(--editorDark);box-shadow:var(--panel);overflow:hidden;animation:rise .6s both}
+.editor .bar{display:flex;gap:6px;padding:7px 10px;background:#21252b}
+.editor .bar i{width:9px;height:9px;border-radius:50%;background:#ff5f56}.editor .bar i:nth-child(2){background:#ffbd2e}.editor .bar i:nth-child(3){background:#27c93f}
+.editor pre{margin:0;padding:9px 12px;font:3.5cqw/1.55 var(--code);color:#abb2bf;white-space:pre}
+.h .editor pre{font-size:2.1cqw}
+.k{color:var(--synPurple)}.s{color:var(--synGreen)}.n{color:var(--synYellow)}.fn{color:var(--synBlue)}
+.console{border-radius:10px;background:#000;border:1px solid #1f1f1f;padding:8px 12px;font:3.4cqw var(--code);color:var(--consoleGreen);animation:rise .6s .4s both}
+.h .console{font-size:2.1cqw}
+.console .t{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;animation:type 1.6s steps(24) .9s both}
+.console .cur{animation:blink 1s step-end infinite}
+/* lower third */
+.lower{background:linear-gradient(135deg,#1b1b1b,#0b0b0b)}
+.speaker{position:absolute;inset:0;background:radial-gradient(30% 42% at 50% 40%,#3c3c46 0%,#1b1b22 60%,transparent 61%),radial-gradient(48% 30% at 50% 100%,#2c2c36 0%,#16161c 70%,transparent 71%)}
+.l3{position:absolute;left:5%;bottom:20%;display:flex;flex-direction:column;align-items:flex-start;z-index:6}
+.l3 .name{white-space:nowrap;background:var(--lowerThirdBg);color:var(--lowerThirdText);font:800 4.6cqw var(--heading);padding:1.5% 4%;border-radius:4px 4px 0 0;animation:slideIn .6s both}
+.l3 .role{background:var(--lowerThirdText);color:var(--lowerThirdBg);font:600 3.4cqw var(--body);padding:1% 4%;animation:slideIn .6s .15s both}
+.h .l3 .name{white-space:nowrap;font-size:2.8cqw}.h .l3 .role{font-size:2cqw}
+.subtitle{position:absolute;left:0;right:0;bottom:4%;margin:0 6%;text-align:center;background:var(--subtitleBg);border-radius:10px;padding:2% 3%;font:700 4.6cqw var(--heading);color:#fff;z-index:6;animation:wipe .9s .5s both}
+.h .subtitle{font-size:2.6cqw;margin:0 18%}
+.subtitle b{color:var(--textYellow)}
+/* CTA */
+.cta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;text-align:center;padding:8%}
+.cta h3{font:900 8.6cqw/1.05 var(--heading);text-transform:uppercase;animation:rise .6s both}
+.h.cta h3{font-size:5cqw}
+.ytBtn{background:var(--accentYellow);color:#000;font:900 5.4cqw var(--heading);padding:3% 9%;border-radius:999px;animation:pulse 1.6s ease-in-out infinite,pop .6s .3s both}
+.h .ytBtn{font-size:3.2cqw}
+.ig{display:flex;align-items:center;gap:8px;font:700 4.2cqw var(--body);color:#fff;animation:rise .6s .6s both}
+.h .ig{font-size:2.4cqw}
+.ig i{width:1.8em;height:1.8em;border-radius:28%;background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%);box-shadow:inset 0 0 0 .22em #ffffff00}
+.logo{font:800 3.6cqw var(--heading);color:var(--glowPurple);letter-spacing:.12em;animation:rise .6s .8s both}
+.h .logo{font-size:2.2cqw}
+/* 16:9 three-zone / split */
+.split{display:grid;grid-template-columns:1fr 1fr}
+.split>div{position:relative;overflow:hidden}
+.numberOverlay{position:absolute;top:6%;right:5%;font:900 9cqw var(--impact);color:var(--accentOrange);text-shadow:var(--glowOrange);z-index:6;animation:pop .6s both}
+.badge{position:absolute;top:5%;left:5%;z-index:6;font:700 11px var(--code);color:var(--textDimmed);background:var(--captionBg);padding:2px 6px;border-radius:6px}
+@media (max-width:540px){
+  .h{width:calc(100vw - 54px)}
+  .v{width:calc(100vw - 54px);max-width:300px}
+  .banner h1{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="banner">
+  <div>
+    <h1>Style example — cl-remotion (Remotion scene theme)</h1>
+    <p>Values from <code>remotion-templates/dist/scenes/_theme.js</code> and <code>rules/theme.md</code>. Dark only, as the theme defines. Fonts fall back to system faces in this file.</p>
+  </div>
+  <div class="ctrl"><span class="tag">Sample scenes</span><button class="btn" id="play" type="button" aria-pressed="false">Pause motion</button><button class="btn alt" id="replay" type="button">Replay</button></div>
+</header>
+
+<section>
+  <h2>9:16 sample frames (1080 × 1920 scaled)</h2>
+  <p class="note">CSS approximations of scene motion. Pause freezes every frame; Replay restarts the entrances.</p>
+  <div class="frames anim">
+    <figure class="fr" style="margin:0"><div class="f v purpleBg vignette hook">
+      <div class="particles"><i style="left:12%;animation-delay:0s"></i><i style="left:30%;animation-delay:1.4s"></i><i style="left:58%;animation-delay:.6s"></i><i style="left:78%;animation-delay:2.3s"></i><i style="left:90%;animation-delay:3.1s"></i></div>
+      <div class="kicker">Opener</div>
+      <h3>90% of traders <span class="hl">lose</span> <span class="p">here</span></h3>
+      <div class="sub">One <span class="highlightBox">simple rule</span> fixes it</div>
+    </div><figcaption>Title hook · PurpleGradientBg + FloatingParticles + Vignette + HighlightBox</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f v gridBg stat">
+      <div class="statCard"><div class="lbl">Win rate after the rule</div><div class="num" data-count="68">0%</div><span class="d">▲ +23 pts</span></div>
+    </div><figcaption>Stat card · DarkGridBg, cardFloat shadow, counter</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f v chart">
+      <h3>Monthly returns</h3>
+      <div class="bars"><div style="height:35%"><span>3%</span></div><div style="height:52%"><span>5%</span></div><div style="height:44%"><span>4%</span></div><div class="best" style="height:86%"><span>9%</span></div><div style="height:60%"><span>6%</span></div></div>
+    </div><figcaption>Bar reveal · chartBg, chartLine → chartGlow, best bar in glowPurple</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f v codeS gridBg">
+      <div class="editor"><div class="bar"><i></i><i></i><i></i></div><pre><span class="k">def</span> <span class="fn">signal</span>(bars):
+  fast = <span class="fn">ema</span>(bars, <span class="n">9</span>)
+  slow = <span class="fn">ema</span>(bars, <span class="n">21</span>)
+  <span class="k">return</span> fast &gt; slow
+<span class="s"># "golden cross"</span></pre></div>
+      <div class="console">$ <span class="t">python backtest.py → PASS</span><span class="cur">▌</span></div>
+    </div><figcaption>Code / terminal · SyntaxHighlighter (editorDark) + ConsoleOutput</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f v lower">
+      <div class="speaker"></div>
+      <div class="l3"><div class="name">Host Name</div><div class="role">Founder · Sample</div></div>
+      <div class="subtitle">This is the <b>one rule</b> I never break</div>
+    </div><figcaption>Lower third (lowerThirdBg / lowerThirdText) + SubtitleBar (subtitleBg)</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f v purpleBg vignette cta">
+      <h3>Want the<br>full setup?</h3>
+      <div class="ytBtn">COMMENT "RULE"</div>
+      <div class="ig"><i></i>@sample.handle</div>
+      <div class="logo">BRANDLOGO</div>
+    </div><figcaption>CTA end card · YellowButton (glowGold pulse) + InstagramCTA + BrandLogo</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>16:9 sample frames</h2>
+  <div class="frames anim">
+    <figure class="fr" style="margin:0"><div class="f h purpleBg vignette hook">
+      <div class="kicker">Opener · 16:9</div>
+      <h3 style="font-size:6.4cqw">The <span class="hl">3-minute</span> <span class="p">chart</span> check</h3>
+      <div class="sub" style="font-size:2.6cqw">Before every trade</div>
+      <div class="numberOverlay">#1</div>
+    </div><figcaption>Title hook + NumberOverlay (impactFont, glowOrange)</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f h chart">
+      <h3>Average hold time (days)</h3>
+      <div class="bars"><div style="height:30%"><span>2</span></div><div style="height:48%"><span>4</span></div><div class="best" style="height:90%"><span>9</span></div><div style="height:62%"><span>6</span></div><div style="height:40%"><span>3</span></div></div>
+    </div><figcaption>Bar reveal · 16:9</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f h split">
+      <div class="codeS gridBg" style="padding:5%"><div class="editor"><div class="bar"><i></i><i></i><i></i></div><pre><span class="k">const</span> fps = <span class="n">30</span>;
+<span class="k">const</span> s = <span class="fn">spring</span>({frame});</pre></div>
+      <div class="console">$ <span class="t">npx remotion render</span><span class="cur">▌</span></div></div>
+      <div class="stat" style="background:var(--bgPanel);padding:6%"><div class="statCard" style="padding:8% 6%"><div class="lbl" style="font-size:2.2cqw">Render time</div><div class="num" style="font-size:9cqw" data-count="42">0%</div><span class="d" style="font-size:2cqw">▼ −18 s</span></div></div>
+    </div><figcaption>Split layout (splitRatio 0.5) · code card + stat card</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f h lower">
+      <div class="speaker"></div>
+      <span class="badge">speaker</span>
+      <div class="l3"><div class="name">Guest Name</div><div class="role">Analyst · Sample</div></div>
+      <div class="subtitle">Risk <b>first</b>, reward second</div>
+    </div><figcaption>Lower third + subtitle · 16:9</figcaption></figure>
+
+    <figure class="fr" style="margin:0"><div class="f h purpleBg vignette cta">
+      <h3>Subscribe for part 2</h3>
+      <div class="ytBtn">SUBSCRIBE</div>
+      <div class="ig"><i></i>@sample.handle</div>
+    </div><figcaption>CTA end card · 16:9</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Fonts</h2>
+  <div class="tblwrap"><table><thead><tr><th>Token</th><th>Family (theme → fallback here)</th><th>Sample</th></tr></thead><tbody>
+    <tr><td><code>headingFont / fontFamily / primaryFont</code></td><td>Montserrat 300–900 → "Arial Black", system-ui</td><td style="font:900 20px var(--heading);color:#fff">STOP SCROLLING</td></tr>
+    <tr><td><code>bodyFont</code></td><td>Poppins → Avenir Next, Segoe UI</td><td style="font:500 15px var(--body)">Body copy and subtitles</td></tr>
+    <tr><td><code>handwrittenFont</code></td><td>Patrick Hand → Comic Sans MS, Marker Felt</td><td style="font:18px var(--hand);color:var(--accentGold)">quick margin note</td></tr>
+    <tr><td><code>sansFont</code></td><td>Open Sans → Segoe UI, Helvetica</td><td style="font:15px var(--sans)">Neutral UI labels</td></tr>
+    <tr><td><code>scriptFont</code></td><td>Caveat → Bradley Hand, Snell Roundhand</td><td style="font:20px var(--script);color:var(--neonPink)">signed, the creator</td></tr>
+    <tr><td><code>codeFont</code></td><td>'Fira Code', Consolas, 'Courier New', monospace</td><td style="font:14px var(--code);color:var(--synGreen)">const fps = 30;</td></tr>
+    <tr><td><code>impactFont</code></td><td>Impact, 'Arial Black', sans-serif</td><td style="font:24px var(--impact);color:var(--accentOrange);text-shadow:var(--glowOrange)">#1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section>
+  <h2>COLORS</h2>
+  <p class="note">Scenes read colours through <code>mergeColors(overrides)</code> and props through <code>s(override, default)</code>, so every value below is a default a scene can override.</p>
+  <div id="colors"></div>
+</section>
+
+<section>
+  <h2>SHADOWS and glows</h2>
+  <div class="grid" id="shadows"></div>
+</section>
+
+<section>
+  <h2>LAYOUT</h2>
+  <div class="tblwrap"><table><tbody>
+    <tr><td><code>width × height</code></td><td>1080 × 1920 (9:16) · 30 fps</td><td><code>borderRadius</code></td><td>16</td></tr>
+    <tr><td><code>padding</code></td><td>5%</td><td><code>splitRatio</code></td><td>0.5</td></tr>
+    <tr><td><code>subtitleBarHeight</code></td><td>56</td><td><code>pipRadius</code></td><td>16</td></tr>
+    <tr><td><code>zones (ThreeZoneStack)</code></td><td colspan="3">top 38% · middle 13% · bottom 42%</td></tr>
+  </tbody></table></div>
+  <div class="grp">Shared components (components.md)</div>
+  <div class="chips"><span>PurpleGradientBg</span><span>GradientBg</span><span>DarkGridBg</span><span>FloatingParticles</span><span>Vignette</span><span>SubtitleBar</span><span>YellowButton</span><span>InstagramCTA</span><span>HighlightBox</span><span>MinimalCaption</span><span>NumberOverlay</span><span>SyntaxHighlighter</span><span>ConsoleOutput</span><span>ThreeZoneStack</span><span>BrandLogo</span></div>
+  <div class="grp">Scene categories (scene-catalog-guide.md)</div>
+  <div class="chips"><span class="cat">opener</span><span class="cat">closer</span><span class="cat">chart</span><span class="cat">data-viz</span><span class="cat">text</span><span class="cat">motion-bg</span><span class="cat">layout</span><span class="cat">comparison</span><span class="cat">effect</span><span class="cat">structural</span><span class="cat">speaker</span></div>
+</section>
+</div>
+<script>
+const groups={
+ "Backgrounds":[["bgPrimary","#000000"],["bgDark","#0A0A0A"],["bgPanel","#121212"],["navyDeep","#001835"],["chartBg","#03244F"],["editorDark","#282C34"]],
+ "Purples (brand)":[["accentPurple","#8A2BE2"],["accentPurpleLight","#BC4AEF"],["accentPurpleBright","#9E58E8"],["textAccent","#8C1EFF"],["glowPurple","#B17FFF"],["cardPurple","#6A1FA5"],["gradientPurple","#9A4BDC"]],
+ "Accents":[["accentCyan","#00FFFF"],["accentGold","#FFD27F"],["accentOrange","#FF6600"],["accentBlue","#4D9FED"],["accentYellow","#FFD500"],["neonLime","#C2FF00"],["neonPink","#FF73D9"],["chartLine","#FFA500"],["chartGlow","#FFCE47"],["consoleGreen","#00FF00"],["lowerThirdBg","#00FFF0"],["lowerThirdText","#0A1325"]],
+ "Text":[["textPrimary / textWhite","#FFFFFF"],["textSecondary","#D0D0D0"],["textDimmed","#808080"],["textYellow","#FFD700"]],
+ "Syntax":[["syntaxGreen","#98C379"],["syntaxYellow","#E5C07B"],["syntaxPurple","#C678DD"],["syntaxBlue","#ADD8E6"]],
+ "Overlays and bubbles":[["subtitleBg","rgba(0,0,0,.60)"],["captionBg","rgba(0,0,0,.7)"],["overlayDark","rgba(0,0,0,.6)"],["overlayLight","rgba(255,255,255,.08)"],["bubbleBg","#FFFFFF"],["bubbleBorder","#FF69B4"]],
+};
+const host=document.getElementById("colors");
+for(const [g,list] of Object.entries(groups)){
+  const h=document.createElement("div");h.className="grp";h.textContent=g;host.appendChild(h);
+  const grid=document.createElement("div");grid.className="grid";
+  for(const [n,v] of list){const bg=v.startsWith("rgba")?`linear-gradient(${v},${v}),repeating-conic-gradient(#444 0 25%,#ddd 0 50%) 0 0/12px 12px`:v;
+    grid.insertAdjacentHTML("beforeend",`<div class="sw"><div class="c" style="background:${bg}"></div><div class="l"><b>${n}</b>${v}</div></div>`);}
+  host.appendChild(grid);
+}
+const shadows=[["panel","0 8px 30px rgba(0,0,0,.6)"],["panelLg","0 12px 48px rgba(0,0,0,.7)"],["cardFloat","0 8px 30px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3)"],["glowOrange","0 0 20px #FF660080, 0 0 60px #FF660030"],["glowOrangeSubtle","0 0 12px #FF660050, 0 0 40px #FF660020"],["glowBlue","0 0 20px #4D9FED80"],["glowFire","0 0 20px #FF450060, 0 0 50px #CC220030"],["glowGold","0 0 15px #FFD50060, 0 0 40px #FFD50020"],["glowCyan","0 0 15px #00FFFF60, 0 0 40px #00FFFF20"],["zoneShadow","0 4px 20px rgba(0,0,0,.5)"]];
+const sh=document.getElementById("shadows");
+for(const [n,v] of shadows){sh.insertAdjacentHTML("beforeend",`<div class="sw" style="padding:14px 14px 0;background:#1a1a1a"><div class="glow" style="box-shadow:${v}">${n}</div><div class="l" style="padding:6px 0 8px"><code style="font-size:10px;color:var(--textDimmed)">${v}</code></div></div>`);}
+sh.insertAdjacentHTML("beforeend",`<div class="sw" style="padding:14px 14px 0;background:#1a1a1a"><div class="glow" style="font:900 22px var(--heading);text-shadow:0 0 30px #FF660040,0 0 30px #FF660040;color:#fff">textGlow</div><div class="l" style="padding:6px 0 8px"><code style="font-size:10px;color:var(--textDimmed)">text-shadow: 0 0 30px #FF660040</code></div></div>`);
+// Counters
+let raf=null,paused=false,elapsed=0,last=performance.now();
+function tick(now){if(!paused)elapsed+=now-last;last=now;const p=Math.min(1,elapsed/1400),e=1-Math.pow(1-p,3);
+  document.querySelectorAll("[data-count]").forEach(el=>{el.textContent=Math.round(e*+el.dataset.count)+"%";});
+  if(p<1)raf=requestAnimationFrame(tick);}
+raf=requestAnimationFrame(tick);
+const play=document.getElementById("play");
+play.onclick=()=>{paused=!paused;document.body.classList.toggle("paused",paused);play.textContent=paused?"Play motion":"Pause motion";play.setAttribute("aria-pressed",String(paused));};
+document.getElementById("replay").onclick=()=>{document.querySelectorAll(".anim").forEach(a=>{const c=a.cloneNode(true);a.replaceWith(c);});elapsed=0;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);};
+</script>
+</body>
+</html>
