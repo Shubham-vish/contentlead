@@ -129,6 +129,11 @@ misclassified. Inspect roles and results before using it.
 
 **Returns:** `{ musicItems, narrationItems, ducked, duckedItemIds, duckAmountDb, musicVolume }`
 
+**Per-clip auto-duck (Audio Settings, Nov 2026 fixes, session `a910c799-dcea-49f1-9f8d-2d581cc6c87d`):**
+the sidechain should be set only from clips where auto-duck is enabled; a clip without it
+must never overwrite it. The render places speech using timestamps measured by FFmpeg, not times guessed from frame numbers. If the duck lands at the wrong
+time, measure the exported file before changing settings.
+
 ### `audio.balanceVolumes`
 Set audio items to fixed role-appropriate volumes. Roles are detected by track
 name ("music", "sfx", "bg") or role metadata. This is not measured loudness

@@ -38,11 +38,11 @@ Use the returned Instagram account ID, YouTube channel/account ID, and LinkedIn 
 ### Step 4: Configure channels
 
 ```bash
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"toPublish":true,"postType":"reel","caption":"5 AI tools you need right now! 🚀\n\nComment FREE to get the guide!","hashtags":["AI","tools","2025","contentcreator"],"selectedAccount":"ig_abc123"}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"to_publish":true,"post_type":"reel","caption":"5 AI tools you need right now! 🚀\n\nComment FREE to get the guide!","hashtags":["AI","tools","2025","contentcreator"],"selected_account":"ig_abc123"}}'
 
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":true,"toPublish":true,"postType":"long","title":"5 AI Tools You Need in 2025","description":"In this video, I share the top 5 AI tools...","tags":["AI","tools","tutorial"],"privacy":"public","category":"22","selectedAccount":"UCxxx"}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":true,"to_publish":true,"post_type":"long","title":"5 AI Tools You Need in 2025","description":"In this video, I share the top 5 AI tools...","tags":["AI","tools","tutorial"],"privacy":"public","category":"22","selected_account":"UCxxx"}}'
 
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"linkedin","config":{"enabled":true,"toPublish":true,"postType":"post","title":"5 AI Tools You Need in 2025","description":"Just published a deep dive into AI tools...\n\n#AI #ContentCreation","selectedAccount":"li_def456"}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"linkedin","config":{"enabled":true,"to_publish":true,"post_type":"post","title":"5 AI Tools You Need in 2025","description":"Just published a deep dive into AI tools...\n\n#AI #ContentCreation","selected_account":"li_def456"}}'
 ```
 
 ### Step 5: Set Instagram CTA before publishing

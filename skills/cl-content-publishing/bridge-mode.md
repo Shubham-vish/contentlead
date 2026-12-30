@@ -68,6 +68,21 @@ Render jobs started through `POST /api/render` emit `render.job.created`, `rende
 }
 ```
 
+## Failure rules learned in production (session `a910c799-dcea-49f1-9f8d-2d581cc6c87d`, Dec 2026)
+
+- `configure-publish` takes **snake_case** config keys only (`to_publish`, `selected_account`,
+  `post_type`, `media_items`). camelCase keys are rejected; source: SkillTown
+  `app/api/mcp/content/configure-publish/route.ts` `ALLOWED_FIELDS`. Other routes differ: the scheduler
+  takes `selectedAccount` and LinkedIn publish takes `postType`.
+- The bridge forwards to the web origin. A 504 usually means the origin is down (for example a dead
+  `localhost:3100`). Fix it with `set-origin cloud`, not a retry.
+- **504 `bridge_outcome_uncertain` on a POST:** the write may have gone through. Check with a GET
+  (content, publish status, IG media) before you try again. Never blindly retry a publish.
+- `create` from an agent needs `navigate:false`, then open the content in a new tab. A stuck tab
+  showing "Failed to fetch" needs a reload, not more calls.
+- CTA automation GET returns null for drafts; it works only after a live IG media id exists. CTA
+  URLs are auto-shortened, and an existing short link is not reused.
+
 ## Full endpoint reference
 
 ### Instagram
@@ -204,7 +219,7 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/instagram/automation"   -H "Auth
 ### Configure YouTube channel settings
 
 ```bash
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":true,"toPublish":true,"postType":"long","title":"5 AI Tools You Need in 2025","description":"In this video...","tags":["AI","tools"],"privacy":"public","category":"28","selectedAccount":"UCxxx"}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":true,"to_publish":true,"post_type":"long","title":"5 AI Tools You Need in 2025","description":"In this video...","tags":["AI","tools"],"privacy":"public","category":"28","selected_account":"UCxxx"}}'
 ```
 
 ### List published Instagram posts with metrics

@@ -3,7 +3,7 @@
 Use `POST /api/bridge/content/configure-publish` to set platform-specific settings on a Content document **before** publishing.
 
 ```bash
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"toPublish":true}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"to_publish":true}}'
 ```
 
 ---
@@ -77,7 +77,7 @@ Instagram media rules:
   "success": true,
   "contentId": "content_xxx",
   "platform": "instagram",
-  "applied": ["caption", "hashtags", "selectedAccount", "platform"],
+  "applied": ["caption", "hashtags", "selected_account", "platform"],
   "rejected": ["someInvalidField"],
   "config": { "...": "current channel config after update" }
 }
@@ -145,9 +145,9 @@ published, published_at, linkedin_id, published_url
 ### Configure Instagram for a reel
 
 ```bash
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"toPublish":true,"caption":"5 AI tools you need right now! 🚀
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"to_publish":true,"caption":"5 AI tools you need right now! 🚀
 
-Comment FREE to get the guide!","hashtags":["AI","tools","2025","contentcreator"],"selectedAccount":"ig_account_id","postType":"reel"}}'
+Comment FREE to get the guide!","hashtags":["AI","tools","2025","contentcreator"],"selected_account":"ig_account_id","post_type":"reel"}}'
 ```
 
 ### Configure and publish an Instagram image / story / carousel
@@ -160,9 +160,9 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H 
     "platform": "instagram",
     "config": {
       "enabled": true,
-      "toPublish": true,
-      "selectedAccount": "ig_account_id",
-      "postType": "image",
+      "to_publish": true,
+      "selected_account": "ig_account_id",
+      "post_type": "image",
       "caption": "New launch is live 🚀",
       "media_items": [
         { "type": "image", "url": "https://cdn.example.com/launch-image.jpg" }
@@ -176,7 +176,7 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/instagram/publish"   -H "Authori
 ### Configure YouTube
 
 ```bash
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":true,"toPublish":true,"title":"5 AI Tools You Need in 2025","description":"In this video, I share the top 5 AI tools...","tags":["AI","tools","tutorial","2025"],"privacy":"public","category":"22","selectedAccount":"UCxxx","postType":"long"}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":true,"to_publish":true,"title":"5 AI Tools You Need in 2025","description":"In this video, I share the top 5 AI tools...","tags":["AI","tools","tutorial","2025"],"privacy":"public","category":"22","selected_account":"UCxxx","post_type":"long"}}'
 ```
 
 ### Schedule content for later
@@ -188,5 +188,5 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H 
 ### Toggle a channel off
 
 ```bash
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":false,"toPublish":false}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"youtube","config":{"enabled":false,"to_publish":false}}'
 ```

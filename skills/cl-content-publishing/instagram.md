@@ -217,9 +217,9 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H 
     "platform": "instagram",
     "config": {
       "enabled": true,
-      "toPublish": true,
-      "selectedAccount": "ig_account_id",
-      "postType": "image",
+      "to_publish": true,
+      "selected_account": "ig_account_id",
+      "post_type": "image",
       "caption": "New launch is live 🚀",
       "hashtags": ["launch", "contentlead"],
       "media_items": [
@@ -241,9 +241,9 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H 
     "platform": "instagram",
     "config": {
       "enabled": true,
-      "toPublish": true,
-      "selectedAccount": "ig_account_id",
-      "postType": "story",
+      "to_publish": true,
+      "selected_account": "ig_account_id",
+      "post_type": "story",
       "media_items": [
         { "type": "image", "url": "https://cdn.example.com/story-frame.jpg" }
       ]
@@ -263,9 +263,9 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H 
     "platform": "instagram",
     "config": {
       "enabled": true,
-      "toPublish": true,
-      "selectedAccount": "ig_account_id",
-      "postType": "carousel",
+      "to_publish": true,
+      "selected_account": "ig_account_id",
+      "post_type": "carousel",
       "caption": "Swipe through the full breakdown →",
       "media_items": [
         { "type": "image", "url": "https://cdn.example.com/slide-1.jpg" },
@@ -295,7 +295,7 @@ curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H 
     "contentId": "content_xxx",
     "platform": "instagram",
     "config": {
-      "postType": "carousel",
+      "post_type": "carousel",
       "caption": "…",
       "media_items": [
         { "type": "image", "url": "https://cdn.example.com/slide-1.jpg" },

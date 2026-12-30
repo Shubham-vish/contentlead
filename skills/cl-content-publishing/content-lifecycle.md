@@ -297,7 +297,7 @@ Sets `Content.channels[platform]`. See `channel-configuration.md` for platform c
 | `config` | object | ✅ | Platform-specific config fields |
 
 ```bash
-curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"toPublish":true,"postType":"reel","caption":"Comment FREE for the guide","hashtags":["AI","tools"],"selectedAccount":"ig_account_id"}}'
+curl -X POST "http://127.0.0.1:$PORT/api/bridge/content/configure-publish"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"contentId":"content_xxx","platform":"instagram","config":{"enabled":true,"to_publish":true,"post_type":"reel","caption":"Comment FREE for the guide","hashtags":["AI","tools"],"selected_account":"ig_account_id"}}'
 ```
 
 ---

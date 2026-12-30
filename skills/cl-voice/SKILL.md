@@ -127,6 +127,9 @@ laughter and breathing. **Whisper is not supported on this model.** Do not infer
 support for another model from these examples, or substitute one without approval.
 The shared Voice Lab/editor form provides **Mood** and **Insert reaction** controls;
 voice cloning remains separate and existing authorized voice IDs can be reused.
+Built in Nov 2026 (session `a910c799-dcea-49f1-9f8d-2d581cc6c87d`): the panel remembers the
+selected voice and tab, **Insert reaction** inserts at the text caret, and session history is
+searchable with the latest take kept visible. Check the running build before you promise any of these.
 
 **Hinglish numbers:** Hinglish speakers say numbers in English. Hindi voices and
 Hindi clones read digits in Hindi (`75` → "पचहत्तर", `91%` → "इक्यानवे"), so in the
